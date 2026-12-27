@@ -1,4 +1,5 @@
 import { Logo } from '../components/Logo'
+import { Flor } from '../components/Flor'
 import { useState } from 'react'
 import { DEMO } from '../lib/db'
 import { useAuth } from '../lib/auth'
@@ -30,8 +31,9 @@ export function Login() {
     <div style={{ minHeight: '100%', display: 'grid', placeItems: 'center', padding: 24, background: 'linear-gradient(180deg, var(--wash), var(--bg-canvas) 60%)' }}>
       <div className="stack" style={{ width: '100%', maxWidth: 420, gap: 20 }}>
         <div className="brand" style={{ padding: 0 }}><Logo />Twelvefold</div>
-        <h1 className="serif" style={{ fontSize: 48, lineHeight: '50px', margin: 0 }}>Um ano cabe em 12 semanas.</h1>
-        <p className="muted" style={{ margin: 0 }}>Planeje por ciclos, acompanhe a semana e cresça junto com quem você ama.</p>
+        <div className="login-flor"><Flor filled={8} total={8} size={168} bloom label="Flor do Twelvefold" /></div>
+        <h1 className="serif" style={{ fontSize: 48, lineHeight: '50px', margin: 0 }}>Um ciclo de cada vez.</h1>
+        <p className="muted" style={{ margin: 0 }}>Escolha poucas metas, divida em passos por semana e veja a flor abrir dia após dia.</p>
         {DEMO ? (
           <>
             <div className="banner">Este app ainda não está ligado a um servidor. Você pode testar tudo no modo demonstração: os dados ficam só neste aparelho.</div>

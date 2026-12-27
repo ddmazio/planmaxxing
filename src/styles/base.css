@@ -728,3 +728,17 @@ body { background:
 .mood.on { background: var(--ink); color: var(--on-ink); }
 .fechar-left { padding: 10px 12px; border-radius: 16px; background: var(--bg-canvas); }
 .fechar-sheet { border-radius: 30px; }
+.fin-setup-title { font-size: 30px; line-height: 34px; margin: 0; font-weight: 400; }
+.fin-setup { max-width: 640px; }
+/* entrada: a flor abre */
+.login-flor { display: grid; place-items: center; padding: 8px 0; }
+@keyframes petal-in { from { transform: scale(0); opacity: 0 } 70% { transform: scale(1.08); opacity: 1 } to { transform: scale(1); opacity: 1 } }
+@keyframes core-in { from { transform: scale(0) } to { transform: scale(1) } }
+.flor.bloom .petal { animation: petal-in 0.7s cubic-bezier(.2,.8,.2,1) both; transform-box: view-box; }
+.flor.bloom .core { animation: core-in 0.5s 0.75s cubic-bezier(.2,.8,.2,1) both; transform-origin: 50px 50px; transform-box: view-box; }
+@media (prefers-reduced-motion: reduce) { .flor.bloom .petal, .flor.bloom .core { animation: none; } }
+@media (max-width: 720px) {
+  .step-form > .input.grow { flex: 1 1 calc(100% - 32px); }
+  .step-form > .input.bare:not(.grow) { flex: 1 1 100%; width: auto !important; padding-left: 28px; }
+  .step-form > .btn { margin-left: auto; }
+}

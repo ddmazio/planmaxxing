@@ -54,3 +54,13 @@ export function score(steps: Step[]) {
 
 export const scoreLabel = (s: number | null) =>
   s == null ? 'sem passos' : s >= 85 ? 'semana forte' : s >= 65 ? 'no caminho' : 'dá para ajustar'
+
+/** Nome do ciclo pelo trimestre que tem mais dias dentro dele (um ciclo de 28/12 a 28/3 é Q1, não Q4). */
+export function cycleName(starts: string, ends: string) {
+  const count = new Map<string, number>()
+  for (let d = fromYmd(starts); d <= fromYmd(ends); d = addDays(d, 1)) {
+    const k = `Q${Math.floor(d.getMonth() / 3) + 1}, ${d.getFullYear()}`
+    count.set(k, (count.get(k) ?? 0) + 1)
+  }
+  return [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Meu ciclo'
+}

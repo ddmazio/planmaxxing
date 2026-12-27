@@ -10,6 +10,7 @@ import type { BudgetRule, Expense, Income, Pot, Subscription } from '../lib/type
 import { Empty, SectionHead, Sheet, Toggle } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { type ShellCtx } from '../components/Shell'
+import { FinanceSetup } from '../components/FinanceSetup'
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const LETTERS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
@@ -35,12 +36,14 @@ export function Financas() {
   const [ruleOpen, setRuleOpen] = useState(false)
   const [curOpen, setCurOpen] = useState(false)
 
-  const { rows: incomes } = useRows<Income>('incomes', { order: { column: 'received_on', ascending: false } })
+  const { rows: incomes, loading: loadingIn } = useRows<Income>('incomes', { order: { column: 'received_on', ascending: false } })
   const { rows: expenses } = useRows<Expense>('expenses', { order: { column: 'spent_on', ascending: false } })
   const { rows: subs } = useRows<Subscription>('subscriptions', { order: { column: 'billing_day' } })
   const { rows: pots } = useRows<Pot>('pots')
-  const { rows: rules } = useRows<BudgetRule>('budget_rules')
+  const { rows: rules, loading: loadingRules } = useRows<BudgetRule>('budget_rules')
   const rule = rules[0] ?? DEFAULT_RULE
+  const [setupDone, setSetupDone] = useState(() => { try { return !!localStorage.getItem('fin-setup') } catch { return true } })
+  const doneSetup = () => { try { localStorage.setItem('fin-setup', '1') } catch { /* */ } setSetupDone(true) }
 
   const get = useMemo(() => {
     const cache = new Map<string, ReturnType<typeof summarize>>()
@@ -77,6 +80,13 @@ export function Financas() {
     try { if (!localStorage.getItem(seenKey)) setWon(true) } catch { /* sem armazenamento */ }
   }, [first, lastM, lastS, seenKey])
   const closeWon = () => { try { localStorage.setItem(seenKey, '1') } catch { /* */ } setWon(false) }
+
+  if (!setupDone && !loadingIn && !loadingRules && !incomes.length && !rules.length) return (
+    <div className="page">
+      <header className="stack" style={{ gap: 4 }}><span className="caption muted">Finanças</span><h1 className="h1">Vamos montar o seu mês</h1><p className="muted" style={{ margin: 0 }}>Uns 2 minutos. Só você vê, nunca vai para o grupo.</p></header>
+      <FinanceSetup onDone={doneSetup} />
+    </div>
+  )
 
   return (
     <div className="page wide">

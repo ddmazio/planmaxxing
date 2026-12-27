@@ -4,7 +4,7 @@ import { insert, remove, update } from '../lib/db'
 import { RITUAL_NAMES, RITUAL_ORDER, RITUAL_P1, RITUAL_P2, RITUAL_P3 } from '../lib/ritual'
 import { useRows } from '../lib/hooks'
 import { addDays, fmt, fromYmd, toIso, weekStart, ymd } from '../lib/dates'
-import { currentCycle, execWeeks, newCycleDates, score, totalWeeks, weekOf } from '../lib/cycle'
+import { currentCycle, execWeeks, newCycleDates, score, totalWeeks, weekOf, cycleName } from '../lib/cycle'
 import { AREA_CATALOG, normName, presetArea } from '../lib/areas'
 import { DurationPicker } from '../components/DurationPicker'
 import { useApp } from '../lib/app'
@@ -36,7 +36,6 @@ interface RT {
 }
 const empty = (): RT => ({ v: 2, step: 0, sub: 0, reflect: [], created: [], refl: {}, focus: [], vision: {}, rewards: [], words: [], who: [], metas: [], items: [], ideas: [] })
 const blankRefl = (): AreaRefl => ({ score: null, good: [], bad: [], improve: [] })
-const defaultName = (d: Date) => `Q${Math.floor(d.getMonth() / 3) + 1}, ${d.getFullYear()}`
 const fmtNota = (n: number) => String(n).replace('.', ',')
 const uid = () => Math.random().toString(36).slice(2, 10)
 
@@ -162,8 +161,7 @@ export function Trimestre() {
     if (busy) return
     setBusy(true)
     try {
-      const d = fromYmd(nextStart)
-      const c = newCycle ?? await insert<Cycle>('cycles', { name: (s.name ?? '').trim().slice(0, 40) || defaultName(d), ...newCycleDates(nextStart, nextWeeks), status: 'planning', words: [], who_is_she: [] })
+      const c = newCycle ?? await insert<Cycle>('cycles', { name: (s.name ?? '').trim().slice(0, 40) || (() => { const x = newCycleDates(nextStart, nextWeeks); return cycleName(x.starts_on, x.ends_on) })(), ...newCycleDates(nextStart, nextWeeks), status: 'planning', words: [], who_is_she: [] })
       if (!newCycle) set({ newCycleId: c.id })
       const weekDay = (w: number) => ymd(addDays(fromYmd(c.starts_on), (w - 1) * 7))
       // metas
@@ -258,7 +256,9 @@ export function Trimestre() {
         {id === 'inicio' && (
           <div className="stack">
             {old && <span className="mono muted">{weekOf(old) >= totalWeeks(old) ? `semana de revisão, ${fmt(addDays(fromYmd(old.ends_on), -6), 'd MMM')} a ${fmt(fromYmd(old.ends_on), 'd MMM')}` : old.name}</span>}
-            <h1 className="serif-title" style={{ fontSize: 40, lineHeight: '44px' }}>{old ? `O ciclo ${old.name} ${weekOf(old) > execWeeks(old) ? 'terminou' : 'está acabando'}. Hora de olhar para trás e desenhar o próximo.` : 'Hora de desenhar o seu próximo ciclo.'}</h1>
+            <h1 className="serif-title" style={{ fontSize: 40, lineHeight: '44px' }}>{old ? (weekOf(old) > execWeeks(old) ? `O ciclo ${old.name} terminou. Hora de olhar para trás e desenhar o próximo.`
+              : weekOf(old) >= execWeeks(old) - 1 ? `O ciclo ${old.name} está acabando. Hora de olhar para trás e desenhar o próximo.`
+              : `O ciclo ${old.name} ainda está na semana ${Math.max(1, weekOf(old))} de ${execWeeks(old)}. Se quiser recomeçar agora, dá para olhar para trás e desenhar o próximo.`) : 'Hora de desenhar o seu próximo ciclo.'}</h1>
             {old && (
               <div className="habit-stats">
                 <div className="card stack" style={{ gap: 0 }}><span className="big">{execWeeks(old)}</span><span className="caption muted">semanas</span></div>
@@ -274,7 +274,7 @@ export function Trimestre() {
             </div>
             <span className="mono muted" style={{ marginTop: 8 }}>O próximo ciclo</span>
             <label className="field"><span>Nome do ciclo</span>
-              <input className="input" maxLength={40} value={s.name ?? ''} placeholder={defaultName(fromYmd(nextStart))} onChange={(e) => set({ name: e.target.value })} /></label>
+              <input className="input" maxLength={40} value={s.name ?? ''} placeholder={(() => { const x = newCycleDates(nextStart, nextWeeks); return cycleName(x.starts_on, x.ends_on) })()} onChange={(e) => set({ name: e.target.value })} /></label>
             <DurationPicker weeks={nextWeeks} start={nextStart} onChange={(w) => setNext({ weeks: w })} />
             <label className="field"><span>Começa em</span><input className="input" type="date" value={nextStart} onChange={(e) => e.target.value && setNext({ start: e.target.value })} /></label>
           </div>

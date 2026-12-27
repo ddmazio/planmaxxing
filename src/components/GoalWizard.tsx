@@ -152,7 +152,6 @@ export function GoalWizard({ cycleId, areas, existing, position, areaId, inspira
             ))}
           </div>
           {heavy.length > 0 && <span className="caption">A semana {heavy.join(', ')} está pesada. Mover algum passo?</span>}
-          <div className="row between card soft"><div className="stack" style={{ gap: 0 }}><span>Fazer com alguém?</span><span className="caption muted">Opcional, em breve, junto com o Grupo</span></div><span className="pill caption">em breve</span></div>
           <button className="btn primary" style={{ alignSelf: 'flex-end' }} disabled={busy} onClick={save}>{drafts.length ? 'Criar meta' : 'Criar meta sem passos'}</button>
         </>
       )}

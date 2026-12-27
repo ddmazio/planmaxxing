@@ -35,8 +35,10 @@ export function Ritual() {
   const now = cycle ? weekOf(cycle) : 0
   const EXEC_WEEKS = execWeeks(cycle)
   // fecha a semana em curso (ou a escolhida) e planeja a seguinte
-  const W = Math.min(Math.max(Number(params.get('semana')) || now, 1), EXEC_WEEKS)
-  const P = W < EXEC_WEEKS ? W + 1 : null
+  // antes do ciclo começar não há semana para fechar: o ritual só planeja a semana 1
+  const preStart = now === 0 && !params.get('semana')
+  const W = preStart ? 0 : Math.min(Math.max(Number(params.get('semana')) || now, 1), EXEC_WEEKS)
+  const P = preStart ? 1 : W < EXEC_WEEKS ? W + 1 : null
   const wDays = cycle ? cycleWeekDays(cycle, W) : []
   const pDays = cycle && P ? cycleWeekDays(cycle, P) : []
 
@@ -89,14 +91,17 @@ export function Ritual() {
   }
 
   const go = (ph: Phase, i: number) => { setPhase(ph); setStep(i); window.scrollTo({ top: 0 }) }
-  const next = () => (phase === 'plan' ? (step < 2 ? go('plan', step + 1) : go('close', 0)) : go('close', 1))
+  const next = () => {
+    if (phase === 'plan' && step === 2 && preStart) { toast('Semana 1 planejada. Boa estreia!'); nav('/'); return }
+    return phase === 'plan' ? (step < 2 ? go('plan', step + 1) : go('close', 0)) : go('close', 1)
+  }
   const back = () => { if (phase === 'close') { if (step > 0) go('close', 0); else if (P) go('plan', 2) } else if (step > 0) go('plan', step - 1) }
   const range = (days: string[]) => `${fmt(fromYmd(days[0]), 'd')} a ${fmt(fromYmd(days[6]), 'd MMM')}`
 
   return (
     <div className="page wide ritual-page">
       <aside className="ritual-rail">
-        <span className="mono muted">{fmt(new Date(), 'EEEE')}, semana {W}</span>
+        <span className="mono muted">{fmt(new Date(), 'EEEE')}, {preStart ? 'antes do ciclo' : `semana ${W}`}</span>
         {P && (
           <div className="stack" style={{ gap: 6 }}>
             <button className={'rail-head' + (phase === 'plan' ? ' on' : '')} onClick={() => go('plan', 0)}>
@@ -105,12 +110,12 @@ export function Ritual() {
             {phase === 'plan' && PLAN.map((l, i) => <button key={l} className={'rail-item' + (i === step ? ' on' : i < step ? ' done' : '')} onClick={() => go('plan', i)}>{l}</button>)}
           </div>
         )}
-        <div className="stack" style={{ gap: 6 }}>
+        {!preStart && <div className="stack" style={{ gap: 6 }}>
           <button className={'rail-head' + (phase === 'close' ? ' on' : '')} onClick={() => go('close', 0)}>
             <span className="mono">Fechar a semana</span><span className="caption muted">{phase === 'close' ? `${step + 1} de 2` : '2 etapas'}</span>
           </button>
           {phase === 'close' && CLOSE.map((l, i) => <button key={l} className={'rail-item' + (i === step ? ' on' : i < step ? ' done' : '')} onClick={() => go('close', i)}>{l}</button>)}
-        </div>
+        </div>}
         <span className="caption faint">Uns 10 minutos, todo domingo</span>
       </aside>
 
@@ -187,7 +192,7 @@ export function Ritual() {
           {(phase === 'plan' && step === 0) || (!P && phase === 'close' && step === 0) ? <span /> : <button className="btn secondary" onClick={back}>Voltar</button>}
           {phase === 'close' && step === 1
             ? <button className="btn primary" onClick={finish}>{existing ? 'Guardar' : 'Fechar a semana'}</button>
-            : <button className="btn primary" onClick={next}>{phase === 'plan' && step === 2 ? 'Agora, fechar a semana' : 'Continuar'}</button>}
+            : <button className="btn primary" onClick={next}>{phase === 'plan' && step === 2 ? (preStart ? 'Pronto, semana 1 planejada' : 'Agora, fechar a semana') : 'Continuar'}</button>}
         </div>
       </section>
     </div>
@@ -208,7 +213,7 @@ function Atrasadas({ W, P, steps, goals, pRange }: { W: number; P: number; steps
   return (
     <div className="stack">
       <span className="mono muted">Semana {P}, {pRange}</span>
-      <h1 className="h1">{late.length ? `Antes de começar: ${late.length} passo${late.length === 1 ? '' : 's'} ficaram para trás.` : 'Nada ficou para trás. Bom sinal.'}</h1>
+      <h1 className="h1">{late.length ? `Antes de começar: ${late.length === 1 ? '1 passo ficou' : `${late.length} passos ficaram`} para trás.` : W === 0 ? 'Tudo pronto para a primeira semana.' : 'Nada ficou para trás. Bom sinal.'}</h1>
       {late.length > 0 && <p className="muted" style={{ margin: 0 }}>Eles continuam contando na semana deles. Decida o destino de cada um.</p>}
       {late.length > 0 && (
         <div className="card flush list">

@@ -124,7 +124,7 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
 
       {(ended || now >= EXEC_WEEKS) && (
         <Link to="/ciclo/trimestre" className="card lime row between" style={{ flexWrap: 'wrap', gap: 8 }}>
-          <div className="stack" style={{ gap: 2 }}><span className="medium">{ended ? `As ${TOTAL_WEEKS} semanas acabaram.` : now === TOTAL_WEEKS ? 'É a semana de revisão: hora do ritual.' : 'O ciclo está acabando.'}</span>
+          <div className="stack" style={{ gap: 2 }}><span className="medium">{ended ? `As ${TOTAL_WEEKS} semanas acabaram.` : now === TOTAL_WEEKS ? 'É a semana de revisão: hora do ritual.' : `Faltam ${EXEC_WEEKS - now + 1 <= 1 ? 'poucos dias' : `${EXEC_WEEKS - now + 1} semanas`} para o fim do ciclo.`}</span>
             <span className="caption">Olhar para trás, decidir e organizar o próximo ciclo, 3 partes, no seu ritmo.</span></div>
           <span className="btn primary small">Fazer o ritual do trimestre</span>
         </Link>
