@@ -37,7 +37,7 @@ export function parseQuick(input: string, now = new Date()): Parsed {
   let date: string | null = null, time: string | null = null, amountCents: number | null = null
   const days: number[] = []
 
-  // dinheiro: 12,50 · 12.50 · €12 · 12€ · 12 euros
+  // dinheiro: 12,50, 12.50, €12, 12€, 12 euros
   const money = low().match(U(String.raw`(?:€\s*(\d+(?:[.,]\d{1,2})?))|(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur\b|euros?\b|reais\b|r\$)|(?:r\$\s*(\d+(?:[.,]\d{1,2})?))|\b(\d+,\d{2})\b`, ''))
   if (money) {
     const raw = (money[1] ?? money[2] ?? money[3] ?? money[4])!.replace(',', '.')
@@ -45,7 +45,7 @@ export function parseQuick(input: string, now = new Date()): Parsed {
     t = t.slice(0, money.index!) + ' ' + t.slice(money.index! + money[0].length)
   }
 
-  // hora: 15h · 15h30 · 15:30 · às 9
+  // hora: 15h, 15h30, 15:30, às 9
   const hm = low().match(U(String.raw`\b(?:às?\s*)?([01]?\d|2[0-3])(?:h|:)([0-5]\d)?\b`, '')) ?? low().match(U(String.raw`\bàs\s+([01]?\d|2[0-3])\b`, ''))
   if (hm) {
     time = `${hm[1].padStart(2, '0')}:${(hm[2] ?? '00')}`

@@ -16,7 +16,7 @@ export function AreaTag({ area }: { area?: Area | null }) {
   if (!area) return null
   return (
     <span className="tag" style={{ background: `var(--${area.color}-bg)`, color: `var(--${area.color}-fg)` }}>
-      <span className="dot" style={{ background: `var(--${area.color}-fg)`, width: 6, height: 6 }} />
+      <span className="dot" style={{ background: `var(--${area.color}-ink)`, width: 6, height: 6 }} />
       {area.name}
     </span>
   )

@@ -23,7 +23,7 @@ function deviceName() {
   const u = navigator.userAgent
   const os = /iphone/i.test(u) ? 'iPhone' : /ipad/i.test(u) ? 'iPad' : /android/i.test(u) ? 'Android' : /mac/i.test(u) ? 'Mac' : /windows/i.test(u) ? 'Windows' : 'Computador'
   const br = /edg\//i.test(u) ? 'Edge' : /chrome|crios/i.test(u) ? 'Chrome' : /firefox|fxios/i.test(u) ? 'Firefox' : /safari/i.test(u) ? 'Safari' : ''
-  return [os, br].filter(Boolean).join(' · ')
+  return [os, br].filter(Boolean).join(', ')
 }
 
 /** Pede permissão, inscreve este aparelho e guarda a inscrição (só a sua conta lê). */

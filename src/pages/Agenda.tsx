@@ -64,7 +64,7 @@ export function Agenda() {
         <div className="row" style={{ flexWrap: 'wrap' }}>
           {cals.list.length > 1 && (
             <button className="btn secondary small" aria-pressed={desktop ? panel : calsOpen} onClick={() => (desktop ? togglePanel() : setCalsOpen(true))}>
-              <Icon name="list" size={16} />Agendas{hiddenCount ? ` · ${cals.list.length - hiddenCount} de ${cals.list.length}` : ''}
+              <Icon name="list" size={16} />Agendas{hiddenCount ? `, ${cals.list.length - hiddenCount} de ${cals.list.length}` : ''}
             </button>
           )}
           <div className="seg" role="tablist" aria-label="Visão">
@@ -123,7 +123,7 @@ function CalendarList({ cals }: { cals: ReturnType<typeof useCalendars> }) {
 }
 
 const dayStart = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x }
-/** 5.4 · intervalos livres do dia (em horas), entre 8h e 21h, a partir de agora se for hoje; só os de 1h ou mais */
+/** 5.4, intervalos livres do dia (em horas), entre 8h e 21h, a partir de agora se for hoje; só os de 1h ou mais */
 function freeGaps(timed: CalEvent[], d: Date, now: Date): [number, number][] {
   const h = (iso: string) => { const x = new Date(iso); return isSameDay(x, d) ? x.getHours() + x.getMinutes() / 60 : x < d ? 0 : 24 }
   let from = 8
@@ -163,7 +163,7 @@ function AllDayRow({ days, events, paint, onOpen, cols }: { days: Date[]; events
             style={{ gridColumn: `${a + 2} / ${b + 3}`, gridRow: lane + 1, margin: '0 2px', textAlign: 'left', padding: '2px 8px', background: p.bg, color: p.on,
               boxShadow: startsBefore ? undefined : `inset 3px 0 0 ${p.fg}`, borderRadius: `${startsBefore ? 0 : 6}px ${endsAfter ? 0 : 6}px ${endsAfter ? 0 : 6}px ${startsBefore ? 0 : 6}px`,
               overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-            {startsBefore && '← '}{e.title}{!e.all_day && ` · ${hhmm(e.starts_at)}`}
+            {startsBefore && '← '}{e.title}{!e.all_day && `, ${hhmm(e.starts_at)}`}
           </button>
         )
       })}
@@ -195,7 +195,7 @@ function TimeGrid({ days, events, paint, onOpen, onNew }: { days: Date[]; events
     return () => { window.removeEventListener('resize', fit); ro.disconnect() }
   }, [])
   const cols = `36px repeat(${days.length}, minmax(0, 1fr))`
-  // 5.3 · arrastar um bloco para outro horário (passo de 15 min). No celular: segure um instante e arraste.
+  // 5.3, arrastar um bloco para outro horário (passo de 15 min). No celular: segure um instante e arraste.
   const [drag, setDrag] = useState<{ id: string; y0: number; dy: number; on: boolean; timer?: number } | null>(null)
   const dragRef = useRef(drag); dragRef.current = drag
   const moved = useRef(false)
@@ -369,7 +369,7 @@ function EventForm({ ev, day, areas, link, onDone }: { ev: CalEvent | null; day:
 const when = (x: ConflictSide) => {
   const d = new Date(x.starts_at)
   const day = fmt(d, "EEE, d 'de' MMM")
-  return x.all_day ? `${day} · dia inteiro` : `${day} · ${hhmm(x.starts_at)}–${hhmm(x.ends_at)}`
+  return x.all_day ? `${day}, dia inteiro` : `${day}, ${hhmm(x.starts_at)}–${hhmm(x.ends_at)}`
 }
 const FIELDS: [string, (x: ConflictSide) => string][] = [
   ['Título', (x) => x.title], ['Quando', when], ['Local', (x) => x.location || '—'], ['Notas', (x) => x.notes || '—'],

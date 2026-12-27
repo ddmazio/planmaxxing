@@ -28,10 +28,10 @@ export function QuickAdd({ open, onClose, onDone, initialKind }: { open: boolean
 
   const summary = () => {
     if (!title) return null
-    if (kind === 'event') return `${p.date ? fmt(fromYmd(p.date), "EEEE, d MMM") : 'Hoje'} · ${p.time ?? '09:00'} às ${addHour(p.time ?? '09:00')}`
-    if (kind === 'expense') return `${p.amountCents != null ? money(p.amountCents, profile?.currency_main) : 'sem valor'} · ${CAT[p.category ?? 'wants']}`
-    if (kind === 'habit') return p.days.length ? p.days.map((d) => WD[d]).join(' · ') : 'todos os dias'
-    return p.date ? `Para ${fmt(fromYmd(p.date), "EEEE, d 'de' MMM")}` : 'Sem data · vai para a Inbox'
+    if (kind === 'event') return `${p.date ? fmt(fromYmd(p.date), "EEEE, d MMM") : 'Hoje'}, ${p.time ?? '09:00'} às ${addHour(p.time ?? '09:00')}`
+    if (kind === 'expense') return `${p.amountCents != null ? money(p.amountCents, profile?.currency_main) : 'sem valor'}, ${CAT[p.category ?? 'wants']}`
+    if (kind === 'habit') return p.days.length ? p.days.map((d) => WD[d]).join(', ') : 'todos os dias'
+    return p.date ? `Para ${fmt(fromYmd(p.date), "EEEE, d 'de' MMM")}` : 'Sem data, vai para a Inbox'
   }
 
   const save = async () => {

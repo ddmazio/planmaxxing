@@ -96,7 +96,7 @@ export function Ritual() {
   return (
     <div className="page wide ritual-page">
       <aside className="ritual-rail">
-        <span className="mono muted">{fmt(new Date(), 'EEEE')} · semana {W}</span>
+        <span className="mono muted">{fmt(new Date(), 'EEEE')}, semana {W}</span>
         {P && (
           <div className="stack" style={{ gap: 6 }}>
             <button className={'rail-head' + (phase === 'plan' ? ' on' : '')} onClick={() => go('plan', 0)}>
@@ -116,7 +116,7 @@ export function Ritual() {
 
       <section className="stack ritual-main">
         <div className="row between">
-          <span className="mono muted">{phase === 'plan' ? `Planejar · ${step + 1} de 3` : `Fechar · ${step + 1} de 2`}</span>
+          <span className="mono muted">{phase === 'plan' ? `Planejar, ${step + 1} de 3` : `Fechar, ${step + 1} de 2`}</span>
           <Link className="btn ghost small" to="/ciclo"><Icon name="x" size={14} />Fechar</Link>
         </div>
 
@@ -126,7 +126,7 @@ export function Ritual() {
 
         {phase === 'close' && step === 0 && (
           <div className="stack">
-            <span className="mono muted">Semana {W} fechada · {range(wDays)}</span>
+            <span className="mono muted">Semana {W} fechada, {range(wDays)}</span>
             <div className="row" style={{ alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
               <span className={'big score-hero' + (good ? ' ok' : '')}>{wScore == null ? '–' : `${wScore}%`}</span>
               <span className="h2">{wScore == null ? 'Sem passos nesta semana.' : good ? 'Semana de sucesso.' : 'Semana difícil acontece. Bora entender?'}</span>
@@ -151,10 +151,10 @@ export function Ritual() {
                 <span className="medium">O que pesou mais? <span className="caption muted">(pode marcar mais de um)</span></span>
                 <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
                   {WEIGHTS.map((w) => {
-                    const sel = (vals[1] ?? '').split(' · ').includes(w)
+                    const sel = (vals[1] ?? '').split(', ').includes(w)
                     return <button key={w} className={'chip' + (sel ? ' on' : '')} aria-pressed={sel} onClick={() => {
-                      const cur = (vals[1] ?? '').split(' · ').filter(Boolean)
-                      setA(1, (sel ? cur.filter((x) => x !== w) : [...cur, w]).join(' · '))
+                      const cur = (vals[1] ?? '').split(', ').filter(Boolean)
+                      setA(1, (sel ? cur.filter((x) => x !== w) : [...cur, w]).join(', '))
                     }}>{w}</button>
                   })}
                 </div>
@@ -207,7 +207,7 @@ function Atrasadas({ W, P, steps, goals, pRange }: { W: number; P: number; steps
   const carry = (s: Step) => insert<Step>('steps', { goal_id: s.goal_id, title: s.title, week: P, detail: `veio da S${s.week}`, position: 999 })
   return (
     <div className="stack">
-      <span className="mono muted">Semana {P} · {pRange}</span>
+      <span className="mono muted">Semana {P}, {pRange}</span>
       <h1 className="h1">{late.length ? `Antes de começar: ${late.length} passo${late.length === 1 ? '' : 's'} ficaram para trás.` : 'Nada ficou para trás. Bom sinal.'}</h1>
       {late.length > 0 && <p className="muted" style={{ margin: 0 }}>Eles continuam contando na semana deles. Decida o destino de cada um.</p>}
       {late.length > 0 && (
@@ -218,7 +218,7 @@ function Atrasadas({ W, P, steps, goals, pRange }: { W: number; P: number; steps
               <div key={s.id} className="list-row" style={{ flexWrap: 'wrap', rowGap: 8 }}>
                 <div className="grow stack" style={{ gap: 2, minWidth: 200 }}>
                   <span>{s.title}</span>
-                  <span className="caption muted">S{s.week} · {goals.find((g) => g.id === s.goal_id)?.title ?? ''} · não feito</span>
+                  <span className="caption muted">S{s.week}, {goals.find((g) => g.id === s.goal_id)?.title ?? ''}, não feito</span>
                 </div>
                 {done ? <span className="pill caption">levado para S{P} ✓</span>
                   : stay ? <span className="pill caption">fica onde está</span>
@@ -248,7 +248,7 @@ function SuaSemana({ P, weeks, steps, goals, areas, habits, events, pRange }: {
   const shown = all ? pSteps : pSteps.slice(0, 6)
   return (
     <div className="stack">
-      <span className="mono muted">Semana {P} · {pRange}</span>
+      <span className="mono muted">Semana {P}, {pRange}</span>
       <h1 className="h1">{pSteps.length ? 'Sua semana já está montada.' : 'Sua semana ainda está vazia.'}</h1>
       {heavy.length > 0 && (
         <div className="card lime stack" style={{ gap: 4 }}>
@@ -266,13 +266,13 @@ function SuaSemana({ P, weeks, steps, goals, areas, habits, events, pRange }: {
           const g = goals.find((x) => x.id === s.goal_id)
           return (
             <div key={s.id} className="list-row">
-              <div className="grow stack" style={{ gap: 2 }}><span>{s.title}</span><span className="caption muted">{s.detail ? `${s.detail} · ` : ''}{g?.title}</span></div>
+              <div className="grow stack" style={{ gap: 2 }}><span>{s.title}</span><span className="caption muted">{s.detail ? `${s.detail}, ` : ''}{g?.title}</span></div>
               <AreaTag area={areas.find((a) => a.id === g?.area_id)} />
               {P < weeks && <button className="btn ghost small" onClick={() => update<Step>('steps', s.id, { week: P + 1 })} aria-label={`Passar ${s.title} para a semana ${P + 1}`}>→ S{P + 1}</button>}
             </div>
           )
         })}
-        {pSteps.length > 6 && <button className="list-row caption medium" onClick={() => setAll(!all)}>{all ? 'mostrar menos' : `+ ${pSteps.length - 6} passos · ver todos`}</button>}
+        {pSteps.length > 6 && <button className="list-row caption medium" onClick={() => setAll(!all)}>{all ? 'mostrar menos' : `+ ${pSteps.length - 6} passos, ver todos`}</button>}
         {goals.length > 0 && (
           <form className="list-row" style={{ flexWrap: 'wrap' }} onSubmit={async (e) => { e.preventDefault(); const t = title.trim(); if (!t) return; setTitle('')
             await insert<Step>('steps', { goal_id: goal || goals[0].id, title: t, week: P, position: pSteps.length }) }}>
@@ -374,30 +374,30 @@ function CheckinStep({ W, P, score: s, vals, setA, groups, shareOn }: { W: numbe
 
   return (
     <div className="stack">
-      <span className="mono muted">Check-in · S{P ?? W}</span>
+      <span className="mono muted">Check-in, S{P ?? W}</span>
       <h1 className="h1">Seu check-in da semana</h1>
       <div className="card stack" style={{ gap: 6 }}>
-        <span className="mono muted">1 · Como foi a semana {W}</span>
+        <span className="mono muted">1, Como foi a semana {W}</span>
         <div className="row" style={{ alignItems: 'baseline', gap: 8 }}><span className="big" style={{ fontSize: 40 }}>{s == null ? '–' : `${s}%`}</span><span className="caption muted">de execução</span></div>
         <input className="input" placeholder="Em uma linha (ex.: 1 entrevista marcada)" maxLength={200} value={vals[3] ?? ''} onChange={(e) => setA(3, e.target.value)} aria-label="Como foi a semana, em uma linha" />
       </div>
       {P && (
         <label className="card stack" style={{ gap: 6 }}>
-          <span className="mono muted">2 · Intenção para a semana {P}</span>
+          <span className="mono muted">2, Intenção para a semana {P}</span>
           <input className="input" placeholder="Ex.: fechar 2 entrevistas e ensaiar a apresentação" maxLength={300} value={vals[2] ?? ''} onChange={(e) => setA(2, e.target.value)} />
         </label>
       )}
       <label className="card stack" style={{ gap: 6 }}>
-        <span className="mono muted">3 · O que funcionou (para o grupo copiar)</span>
+        <span className="mono muted">3, O que funcionou (para o grupo copiar)</span>
         <textarea className="input" rows={2} maxLength={1000} value={vals[0] ?? ''} onChange={(e) => setA(0, e.target.value)} />
       </label>
       <div className="card stack" style={{ gap: 8 }}>
-        <span className="mono muted">4 · Incentivo</span>
+        <span className="mono muted">4, Incentivo</span>
         {!groups.length ? <span className="caption muted">Quando você tiver um grupo, o placar das outras pessoas aparece aqui. <Link className="link" to="/grupo">Criar grupo</Link></span>
           : others.length ? others.map((o) => (
             <div key={o.group + o.user_id} className="row" style={{ gap: 10 }}>
               <span className="avatar" style={{ background: 'var(--bg-muted)', color: 'var(--text-primary)' }}>{nameOf(o.user_id).charAt(0)}</span>
-              <div className="grow stack" style={{ gap: 0 }}><span>{nameOf(o.user_id)} · {o.score == null ? 'sem placar' : `${o.score}%`}</span>
+              <div className="grow stack" style={{ gap: 0 }}><span>{nameOf(o.user_id)}, {o.score == null ? 'sem placar' : `${o.score}%`}</span>
                 {o.intention && <span className="caption muted">“{o.intention}”</span>}
                 {o.worked && <span className="caption muted">Funcionou: {o.worked}</span>}</div>
               <button className={'btn small ' + (sent.includes(o.group_id + o.user_id) ? 'primary' : 'secondary')} disabled={sent.includes(o.group_id + o.user_id)} onClick={async () => {

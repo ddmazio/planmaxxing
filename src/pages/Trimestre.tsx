@@ -36,7 +36,7 @@ interface RT {
 }
 const empty = (): RT => ({ v: 2, step: 0, sub: 0, reflect: [], created: [], refl: {}, focus: [], vision: {}, rewards: [], words: [], who: [], metas: [], items: [], ideas: [] })
 const blankRefl = (): AreaRefl => ({ score: null, good: [], bad: [], improve: [] })
-const defaultName = (d: Date) => `Q${Math.floor(d.getMonth() / 3) + 1} · ${d.getFullYear()}`
+const defaultName = (d: Date) => `Q${Math.floor(d.getMonth() / 3) + 1}, ${d.getFullYear()}`
 const fmtNota = (n: number) => String(n).replace('.', ',')
 const uid = () => Math.random().toString(36).slice(2, 10)
 
@@ -243,7 +243,7 @@ export function Trimestre() {
 
       <section className="stack ritual-main">
         <div className="row between ritual-head">
-          <span className="mono muted">{part ? `Parte ${part} de 3 · ${NAMES[id]}${cur ? ` · ${cur.name}, ${s.sub + 1} de ${subList.length}` : ''}` : 'Início'}</span>
+          <span className="mono muted">{part ? `Parte ${part} de 3, ${NAMES[id]}${cur ? `, ${cur.name}, ${s.sub + 1} de ${subList.length}` : ''}` : 'Início'}</span>
           <div className="row" style={{ gap: 4 }}>
             <span className={'save-state caption ' + saveState} role="status" aria-live="polite">
               {saveState === 'saving' ? 'Guardando…' : saveState === 'saved' ? <><Icon name="check" size={13} />Guardado</> : saveState === 'error' ? 'Não guardou. Sem internet?' : ''}
@@ -257,7 +257,7 @@ export function Trimestre() {
 
         {id === 'inicio' && (
           <div className="stack">
-            {old && <span className="mono muted">{weekOf(old) >= totalWeeks(old) ? `semana de revisão · ${fmt(addDays(fromYmd(old.ends_on), -6), 'd MMM')} a ${fmt(fromYmd(old.ends_on), 'd MMM')}` : old.name}</span>}
+            {old && <span className="mono muted">{weekOf(old) >= totalWeeks(old) ? `semana de revisão, ${fmt(addDays(fromYmd(old.ends_on), -6), 'd MMM')} a ${fmt(fromYmd(old.ends_on), 'd MMM')}` : old.name}</span>}
             <h1 className="serif-title" style={{ fontSize: 40, lineHeight: '44px' }}>{old ? `O ciclo ${old.name} ${weekOf(old) > execWeeks(old) ? 'terminou' : 'está acabando'}. Hora de olhar para trás e desenhar o próximo.` : 'Hora de desenhar o seu próximo ciclo.'}</h1>
             {old && (
               <div className="habit-stats">
@@ -266,7 +266,7 @@ export function Trimestre() {
                 <div className="card stack" style={{ gap: 0 }}><span className="big">{metGoals} de {oldGoals.length}</span><span className="caption muted">metas</span></div>
               </div>
             )}
-            <span className="mono muted">O ritual · 3 partes, no seu ritmo</span>
+            <span className="mono muted">O ritual, 3 partes, no seu ritmo</span>
             <div className="card flush list">
               {[['Olhar para trás', 'Cada área: o que funcionou, o que não funcionou e o que melhorar'], ['Decidir', 'Áreas de foco, o que você quer TER, recompensas, 3 palavras, metas e projetos'], ['Organizar', 'Datas do ciclo, lista de ideias e a distribuição pelas semanas']].map(([t, h], i) => (
                 <div key={t} className="list-row"><span className="ritual-num">{i + 1}</span><div className="stack" style={{ gap: 0 }}><span className="medium">{t}</span><span className="caption muted">{h}</span></div></div>
@@ -317,7 +317,7 @@ export function Trimestre() {
             <span className="caption muted">Pode ser palavra ou expressão, do tamanho que quiser.</span>
             {cycles.some((c) => c.id !== s.newCycleId && c.words.length) && <>
               <span className="mono muted">Ciclos anteriores</span>
-              <div className="card flush list">{cycles.filter((c) => c.id !== s.newCycleId && c.words.length).slice(0, 4).map((c) => <div key={c.id} className="list-row"><span className="mono muted" style={{ width: 80 }}>{c.name}</span><span>{c.words.join(' · ')}</span></div>)}</div>
+              <div className="card flush list">{cycles.filter((c) => c.id !== s.newCycleId && c.words.length).slice(0, 4).map((c) => <div key={c.id} className="list-row"><span className="mono muted" style={{ width: 80 }}>{c.name}</span><span>{c.words.join(', ')}</span></div>)}</div>
             </>}
             <span className="serif" style={{ fontSize: 28, marginTop: 12 }}>Who is she?</span>
             <p className="muted" style={{ margin: 0 }}>Como você quer se ver no fim do ciclo. Frases curtas, no presente.</p>
@@ -453,7 +453,7 @@ function Reflect({ area, r, onChange }: { area: Area; r: AreaRefl; onChange: (r:
       <div className="row" style={{ gap: 12 }}><AreaIcon area={area} size={40} /><h1 className="serif-title" style={{ margin: 0 }}>{area.name}</h1></div>
       <div className="nota-slider">
         <div className="row between" style={{ alignItems: 'baseline' }}>
-          <span className="mono muted">Nota de 0 a 10 no último ciclo{area.score_now != null ? ` · antes: ${fmtNota(Number(area.score_now))}` : ''}</span>
+          <span className="mono muted">Nota de 0 a 10 no último ciclo{area.score_now != null ? `, antes: ${fmtNota(Number(area.score_now))}` : ''}</span>
           <span className="serif nota-val">{r.score == null ? '–' : fmtNota(r.score)}</span>
         </div>
         <input type="range" min={0} max={10} step={0.5} value={r.score ?? 5} className={'nota-range' + (r.score == null ? ' unset' : '')}
@@ -466,7 +466,7 @@ function Reflect({ area, r, onChange }: { area: Area; r: AreaRefl; onChange: (r:
         {r.score == null ? <span className="caption muted">Arraste para dar a nota.</span>
           : <button className="caption muted" style={{ alignSelf: 'flex-start' }} onClick={() => set({ score: null })}>Tirar a nota</button>}
       </div>
-      <span className="mono muted">O que funcionou, e como · até 4</span>
+      <span className="mono muted">O que funcionou, e como, até 4</span>
       <PairList label="O que funcionou" max={4} a="Ex.: caminhar de manhã, deixando o tênis na porta" b="Como?"
         items={r.good.map((g) => ({ t: g.t, x: g.how }))} onChange={(v) => set({ good: v.map((g) => ({ t: g.t, how: g.x })) })} />
       <span className="mono muted">O que não funcionou, e por quê</span>
@@ -516,8 +516,8 @@ const VISION_HINTS: Partial<Record<Area['color'], string>> = {
 
 function Tipos() {
   const cards: [string, string, string, string][] = [
-    ['Hábito', 'repeat', 'Algo que se repete. O resultado vem da constância, não de uma entrega.', 'Caminhar 3x por semana · journal diário · ligar para a vó todo domingo'],
-    ['Projeto', 'target', 'Tem começo e fim. É uma sequência de passos que termina numa entrega.', 'Montar o portfólio · enviar a candidatura do mestrado · organizar a viagem'],
+    ['Hábito', 'repeat', 'Algo que se repete. O resultado vem da constância, não de uma entrega.', 'Caminhar 3x por semana, journal diário, ligar para a vó todo domingo'],
+    ['Projeto', 'target', 'Tem começo e fim. É uma sequência de passos que termina numa entrega.', 'Montar o portfólio, enviar a candidatura do mestrado, organizar a viagem'],
     ['Mix', 'growth', 'Um projeto que depende de um hábito para acontecer.', 'Correr 10 km: treinar 3x por semana (hábito) e se inscrever na prova (projeto)'],
   ]
   return (
@@ -644,7 +644,7 @@ function Datas({ from, to, weeks, picked, onPick }: { from: string; to: string; 
                 return (
                   <button key={e.id} type="button" className={'list-row date-pick' + (on ? ' on' : '')} aria-pressed={on} onClick={() => toggle(e)}>
                     <div className="date-chip"><span className="mono">{fmt(new Date(e.starts_at), 'EEE').toUpperCase()}</span><span className="medium">{span(e)}</span></div>
-                    <div className="grow stack" style={{ gap: 0, textAlign: 'left' }}><span>{e.title}</span><span className="caption muted">{kindOf(e)} · semana {weekOfDate(new Date(e.starts_at))}</span></div>
+                    <div className="grow stack" style={{ gap: 0, textAlign: 'left' }}><span>{e.title}</span><span className="caption muted">{kindOf(e)}, semana {weekOfDate(new Date(e.starts_at))}</span></div>
                     <span className={'pick-check' + (on ? ' on' : '')} aria-hidden>{on && <Icon name="check" size={14} />}</span>
                   </button>
                 )
@@ -708,16 +708,16 @@ function Distribuir({ s, set, areas, items, weeks, start, busy, onFinish, reflec
       <h1 className="serif-title">Revisar e distribuir</h1>
       <p className="muted" style={{ margin: 0 }}>O app separou o que é meta, projeto, hábito, tarefa e evento e propôs uma semana para cada coisa. Mude o que quiser e comece o ciclo.</p>
       <div className="habit-stats">
-        <div className="card stack" style={{ gap: 0 }}><span className="big">{s.focus.length}</span><span className="caption muted">áreas de foco · {reflected} refletidas</span></div>
+        <div className="card stack" style={{ gap: 0 }}><span className="big">{s.focus.length}</span><span className="caption muted">áreas de foco, {reflected} refletidas</span></div>
         <div className="card stack" style={{ gap: 0 }}><span className="big">{metas.length}</span><span className="caption muted">metas</span></div>
-        <div className="card stack" style={{ gap: 0 }}><span className="big">{weeks}</span><span className="caption muted">semanas · de {fmt(fromYmd(start), 'd MMM')}</span></div>
+        <div className="card stack" style={{ gap: 0 }}><span className="big">{weeks}</span><span className="caption muted">semanas, de {fmt(fromYmd(start), 'd MMM')}</span></div>
       </div>
       {metas.length > 0 && <>
         <span className="mono muted">Metas</span>
         <div className="card flush list">{metas.map((m) => <div key={m.id} className="list-row"><div className="grow stack" style={{ gap: 0 }}><span className="medium">{m.t}</span>{m.done && <span className="caption muted">pronta quando: {m.done}</span>}</div><span className="tag-pill">{KIND_NAME[m.kind]}</span><AreaTag area={area(m.area)} /></div>)}</div>
       </>}
       {habits.length > 0 && <>
-        <span className="mono muted">Hábitos · toda semana</span>
+        <span className="mono muted">Hábitos, toda semana</span>
         <div className="card flush list">{habits.map((h) => <div key={h.id} className="list-row"><span className="grow">{h.t}</span><span className="caption muted mono">{(h.days ?? []).map((d) => DAYS[d]).join(' ')}</span><AreaTag area={area(h.area)} /></div>)}</div>
       </>}
       {notes.length > 0 && (
@@ -737,7 +737,7 @@ function Distribuir({ s, set, areas, items, weeks, start, busy, onFinish, reflec
             onDragOver={(e) => { if (drag) { e.preventDefault(); setOver(w) } }} onDragLeave={() => setOver((o) => (o === w ? null : o))}
             onDrop={(e) => { e.preventDefault(); if (drag) moveTo(drag, w); setDrag(null); setOver(null) }}>
             <div className="row" style={{ gap: 10 }}>
-              <span className="mono muted">Semana {w} · {fmt(addDays(fromYmd(start), (w - 1) * 7), 'd MMM')}</span>
+              <span className="mono muted">Semana {w}, {fmt(addDays(fromYmd(start), (w - 1) * 7), 'd MMM')}</span>
               <span className="week-load" aria-label={`${n} itens`}><span style={{ width: `${(n / maxLoad) * 100}%` }} className={n >= 5 && n > avg * 1.8 ? 'heavy' : ''} /></span>
               <span className="caption muted">{n || 'livre'}</span>
             </div>

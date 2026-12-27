@@ -101,23 +101,23 @@ export function Financas() {
           <div className="kpis">
             <div className="card ink stack kpi">
               <Big cents={s.left} cur={cur} />
-              <span className="caption" style={{ opacity: 0.7 }}>Sobra do mês{hasPrev ? ` · ${$(Math.abs(diff))} a ${diff >= 0 ? 'mais' : 'menos'} que ${monthName(prevMonth(m))}` : ''}</span>
+              <span className="caption" style={{ opacity: 0.7 }}>Sobra do mês{hasPrev ? `, ${$(Math.abs(diff))} a ${diff >= 0 ? 'mais' : 'menos'} que ${monthName(prevMonth(m))}` : ''}</span>
             </div>
             <div className="card stack kpi">
               <Big cents={s.income} cur={cur} />
-              <span className="caption muted">Renda · {monthIncomes.length} fonte{monthIncomes.length === 1 ? '' : 's'}</span>
+              <span className="caption muted">Renda, {monthIncomes.length} fonte{monthIncomes.length === 1 ? '' : 's'}</span>
             </div>
             <div className="card stack kpi">
               <Big cents={out} cur={cur} />
-              <span className="caption muted">Gastos{s.income ? ` · ${Math.round((out / s.income) * 100)}% da renda` : ''}</span>
+              <span className="caption muted">Gastos{s.income ? `, ${Math.round((out / s.income) * 100)}% da renda` : ''}</span>
             </div>
             <div className="card stack kpi">
               {reserve ? <>
                 <span className="big" style={{ fontSize: 36 }}>{Math.min(100, Math.round((potSaved(reserve) / reserve.target_cents) * 100))}%</span>
-                <span className="caption muted">{reserve.name} · {$(potSaved(reserve))} de {$(reserve.target_cents)}</span>
+                <span className="caption muted">{reserve.name}, {$(potSaved(reserve))} de {$(reserve.target_cents)}</span>
               </> : <>
                 <span className="big" style={{ fontSize: 36 }}>–</span>
-                <span className="caption muted">Reserva · crie um pote abaixo</span>
+                <span className="caption muted">Reserva, crie um pote abaixo</span>
               </>}
             </div>
           </div>
@@ -242,15 +242,15 @@ function Lancamentos({ m, expenses, incomes, subsTotal, cur, onAdd }: { m: strin
   return (
     <div className="fin-grid wide-left">
       <div className="stack">
-        <div className="row between"><span className="mono muted">Despesas · {$(total)}</span>
+        <div className="row between"><span className="mono muted">Despesas, {$(total)}</span>
           <button className="caption muted" onClick={() => setSort(nextSort[sort])}>Ordenar: {sort} {sort === 'valor' ? '↓' : sort === 'data' ? '↓' : 'A→Z'}</button></div>
         <div className="card flush ledger" role="table" aria-label={`Despesas de ${monthName(m)}`}>
           <div className="lg-row lg-head mono faint" role="row"><span>Item</span><span>Tipo</span><span>Frequência</span><span className="r">Valor</span><span>Notas</span><span /></div>
           {rows.map((e) => (
             <div key={e.id} className="lg-row" role="row">
-              <span className="lg-item">{e.item}{e.original_currency && <span className="caption muted"> · {money(e.original_amount_cents ?? 0, e.original_currency)}</span>}</span>
+              <span className="lg-item">{e.item}{e.original_currency && <span className="caption muted">, {money(e.original_amount_cents ?? 0, e.original_currency)}</span>}</span>
               <span><button className="tag" style={{ background: `var(--${CAT_COLOR[e.category]}-bg)`, color: `var(--${CAT_COLOR[e.category]}-fg)` }} onClick={() => cycleCat(e)} title="Tocar para trocar o tipo">{CAT_ONE[e.category]}</button></span>
-              <span><button className="caption muted" onClick={() => update<Expense>('expenses', e.id, { recurring: !e.recurring })} title="Tocar para trocar">{e.recurring ? 'todo mês' : `uma vez · ${fmt(fromYmd(e.spent_on), 'd MMM')}`}</button></span>
+              <span><button className="caption muted" onClick={() => update<Expense>('expenses', e.id, { recurring: !e.recurring })} title="Tocar para trocar">{e.recurring ? 'todo mês' : `uma vez, ${fmt(fromYmd(e.spent_on), 'd MMM')}`}</button></span>
               <span className="r medium">{$(e.amount_cents)}</span>
               <span><input className="input bare caption" placeholder="nota" defaultValue={e.notes ?? ''} maxLength={300} aria-label={`Nota de ${e.item}`}
                 onBlur={(ev) => { const v = ev.target.value.trim() || null; if (v !== (e.notes ?? null)) update<Expense>('expenses', e.id, { notes: v }) }} /></span>
@@ -268,7 +268,7 @@ function Lancamentos({ m, expenses, incomes, subsTotal, cur, onAdd }: { m: strin
           {incomes.map((r) => (
             <div key={r.id} className="list-row">
               <div className="grow stack" style={{ gap: 2 }}><span>{r.item}</span>
-                <span className="caption muted">{r.original_currency ? `${money(r.original_amount_cents ?? 0, r.original_currency)} · convertido` : r.recurring ? `fixo · dia ${Number(r.received_on.slice(8))}` : `uma vez · ${fmt(fromYmd(r.received_on), 'd MMM')}`}</span></div>
+                <span className="caption muted">{r.original_currency ? `${money(r.original_amount_cents ?? 0, r.original_currency)}, convertido` : r.recurring ? `fixo, dia ${Number(r.received_on.slice(8))}` : `uma vez, ${fmt(fromYmd(r.received_on), 'd MMM')}`}</span></div>
               <span className="medium">{$(r.amount_cents)}</span>
               <button className="faint" aria-label={`Apagar ${r.item}`} onClick={() => { if (confirm(`Apagar “${r.item}”?${r.recurring ? ' Ela some de todos os meses.' : ''}`)) remove('incomes', r.id) }}><Icon name="x" size={14} /></button>
             </div>
@@ -330,7 +330,7 @@ function EntrySheet({ kind, onClose, currency, extra, pots }: { kind: null | 'ou
         </div>
         <div className="stack amount-box">
           <input className="amount-input" inputMode="decimal" autoFocus value={val} placeholder={`${CURRENCY_INFO[cur]?.symbol ?? cur} 0,00`} onChange={(e) => setVal(e.target.value)} aria-label="Valor" aria-invalid={!!val && cents == null} />
-          <button type="button" className="caption muted" onClick={() => setPickCurOpen(!pickCurOpen)}>{cur} · trocar moeda</button>
+          <button type="button" className="caption muted" onClick={() => setPickCurOpen(!pickCurOpen)}>{cur}, trocar moeda</button>
           {pickCurOpen && <div className="chips" style={{ justifyContent: 'center' }}>{[...quick, ...CURRENCIES.map(([c]) => c).filter((c) => !quick.includes(c))].map((c) => <button type="button" key={c} className={'chip' + (c === cur ? ' on' : '')} onClick={() => pickCur(c)}>{CURRENCY_INFO[c]?.symbol} {c}</button>)}</div>}
         </div>
         {foreign && (
@@ -400,7 +400,7 @@ function RuleSheet({ open, onClose, rule, income, fmt$ }: { open: boolean; onClo
         {CATS.map((c) => (
           <div key={c} className="list-row">
             <span className="dot" style={{ width: 10, height: 10, background: `var(--${CAT_COLOR[c]}-bg)` }} />
-            <div className="grow stack" style={{ gap: 0 }}><span>{CAT_NAME[c]} · {pctOf[c] < 0 ? '–' : `${pctOf[c]}%`}</span><span className="caption muted">{CAT_HINT[c]}</span></div>
+            <div className="grow stack" style={{ gap: 0 }}><span>{CAT_NAME[c]}, {pctOf[c] < 0 ? '–' : `${pctOf[c]}%`}</span><span className="caption muted">{CAT_HINT[c]}</span></div>
             <span className="medium">{income && pctOf[c] >= 0 ? fmt$(Math.round((income * pctOf[c]) / 100)) : ''}</span>
           </div>
         ))}
@@ -435,7 +435,7 @@ export function CurrencySheet({ open, onClose }: { open: boolean; onClose: () =>
         {list.map((c) => (
           <button key={c} className="list-row" onClick={() => setMain(c)} aria-pressed={c === main}>
             <span className="cur-sym">{CURRENCY_INFO[c]?.symbol}</span>
-            <div className="grow stack" style={{ gap: 0, textAlign: 'left' }}><span>{CURRENCY_INFO[c]?.name}</span><span className="caption muted">{c} · {CURRENCY_INFO[c]?.where}</span></div>
+            <div className="grow stack" style={{ gap: 0, textAlign: 'left' }}><span>{CURRENCY_INFO[c]?.name}</span><span className="caption muted">{c}, {CURRENCY_INFO[c]?.where}</span></div>
             {c === main && <Icon name="check" size={18} />}
           </button>
         ))}
@@ -473,7 +473,7 @@ function Pots({ pots, expenses, fmt$ }: { pots: Pot[]; expenses: Expense[]; fmt$
             <div className="row between"><span className="medium">{p.name}</span>
               <button className="faint" aria-label={`Apagar pote ${p.name}`} onClick={() => confirm(`Apagar o pote “${p.name}”? Os lançamentos ficam.`) && remove('pots', p.id)}><Icon name="x" size={16} /></button></div>
             <div className="bar"><span style={{ width: `${pct}%`, background: pct >= 100 ? 'var(--saude-bg)' : undefined }} /></div>
-            <span className="caption muted">{fmt$(saved)} de {fmt$(p.target_cents)}{pct >= 100 ? ' · conseguiu!' : ''}</span>
+            <span className="caption muted">{fmt$(saved)} de {fmt$(p.target_cents)}{pct >= 100 ? ', conseguiu!' : ''}</span>
           </div>
         )
       }) : <Empty>Potes juntam dinheiro para um sonho: viagem, reserva, um curso. Lance um gasto em Economias e escolha o pote.</Empty>}

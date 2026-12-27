@@ -47,7 +47,7 @@ export function TaskDetail({ task, onClose }: { task: Task; onClose: () => void 
   return (
     <div className="stack task-detail">
       <div className="row between">
-        <span className="mono muted" style={{ textTransform: 'uppercase' }}>{step ? `Passo · meta “${stepGoal?.title ?? ''}”` : list?.name ?? 'Inbox'}{shared ? ' · partilhada' : ''}</span>
+        <span className="mono muted" style={{ textTransform: 'uppercase' }}>{step ? `Passo, meta “${stepGoal?.title ?? ''}”` : list?.name ?? 'Inbox'}{shared ? ', partilhada' : ''}</span>
         <button className="icon-btn" aria-label="Fechar" onClick={onClose}><Icon name="x" size={18} /></button>
       </div>
 
@@ -64,7 +64,7 @@ export function TaskDetail({ task, onClose }: { task: Task; onClose: () => void 
             <Check done={it.done} onToggle={() => update<TaskItem>('task_items', it.id, { done: !it.done })} label="Concluir etapa" />
             <div className="grow stack" style={{ gap: 0 }}>
               <span className={it.done ? 'done-text' : ''}>{it.title}</span>
-              {it.id === next?.id && <span className="caption muted row" style={{ gap: 4 }}><Icon name="sun" size={12} />Próxima etapa · aparece no Hoje</span>}
+              {it.id === next?.id && <span className="caption muted row" style={{ gap: 4 }}><Icon name="sun" size={12} />Próxima etapa, aparece no Hoje</span>}
             </div>
             {shared && (
               <select className="input assignee" value={it.assignee ?? ''} onChange={(e) => update<TaskItem>('task_items', it.id, { assignee: e.target.value || null })} aria-label={`Quem faz: ${it.title}`}>
@@ -174,7 +174,7 @@ function Conversa({ taskId, who, me }: { taskId: string; who: (id: string) => st
         {rows.length === 0 && <span className="caption muted">Ninguém escreveu ainda.</span>}
         {rows.map((c) => (
           <div key={c.id} className={'bubble' + (c.author_id === me ? ' mine' : '')}>
-            <span className="caption medium">{who(c.author_id)} <span className="muted">· {new Date(c.created_at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</span></span>
+            <span className="caption medium">{who(c.author_id)} <span className="muted">, {new Date(c.created_at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</span></span>
             <span>{c.body}</span>
           </div>
         ))}

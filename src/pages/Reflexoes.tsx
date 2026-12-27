@@ -30,7 +30,7 @@ export function Reflexoes() {
     const date = weekStartOf(c, r.week!)
     const body = [stuck && `Pesou: ${stuck}.`, main && `Intenção: ${main}.`].filter(Boolean).join(' ')
     return [{
-      key: r.id, kind: 'CHECK-IN' as const, when: `semana ${r.week} · ${fmt(date, 'd MMM')}`, sort: date.toISOString(), score: r.score,
+      key: r.id, kind: 'CHECK-IN' as const, when: `semana ${r.week}, ${fmt(date, 'd MMM')}`, sort: date.toISOString(), score: r.score,
       title: r.title || firstSentence(worked || main || 'Ritual da semana'), body: body || null,
       to: c.id === cur?.id ? `/ciclo/ritual?semana=${r.week}` : undefined,
     }]
@@ -43,9 +43,9 @@ export function Reflexoes() {
     const avg = weekly.length ? Math.round(weekly.reduce((a, b) => a + b, 0) / weekly.length) : null
     const met = gs.filter((g) => { const x = st.filter((s) => s.goal_id === g.id); return x.length > 0 && x.every((s) => s.done_at) }).length
     const final = refl.find((r) => r.cycle_id === c.id && r.kind === 'review' && (r.week ?? 0) > execWeeks(c))
-    const body = [avg != null && `Placar médio ${avg}%`, gs.length && `${met} de ${gs.length} meta${gs.length === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
+    const body = [avg != null && `Placar médio ${avg}%`, gs.length && `${met} de ${gs.length} meta${gs.length === 1 ? '' : 's'}`].filter(Boolean).join(', ')
     return {
-      key: c.id, kind: 'CICLO' as const, when: `${c.name} · ${fmt(fromYmd(c.starts_on), 'MMM')} a ${fmt(fromYmd(c.ends_on), 'MMM')}`, sort: c.ends_on, score: avg,
+      key: c.id, kind: 'CICLO' as const, when: `${c.name}, ${fmt(fromYmd(c.starts_on), 'MMM')} a ${fmt(fromYmd(c.ends_on), 'MMM')}`, sort: c.ends_on, score: avg,
       title: c.words[0] ? `“${c.words[0]}”` : c.name, body: [body, final?.answers[0] && `O que repetir: ${final.answers[0]}`].filter(Boolean).join('. ') || null,
     }
   })
@@ -78,7 +78,7 @@ export function Reflexoes() {
         </div>
 
         <div className="stack">
-          <SectionHead title={cur ? `Who is she? · ${cur.name}` : 'Who is she?'} />
+          <SectionHead title={cur ? `Who is she?, ${cur.name}` : 'Who is she?'} />
           {cur?.who_is_she.length ? (
             <div className="card ink stack" style={{ gap: 6 }}>
               {cur.who_is_she.map((w) => <span key={w} className="serif" style={{ fontSize: 22, lineHeight: '28px' }}>{w}</span>)}

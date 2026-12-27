@@ -86,7 +86,7 @@ function Lists({ tasks, lists, active, q, setQ }: { tasks: Task[]; lists: List[]
       <nav className="card" style={{ padding: 6 }} aria-label="Listas inteligentes">
         {(Object.keys(SMART) as SmartKey[]).map((k) => <Row key={k} to={k} icon={SMART[k].icon} color={SMART[k].color} label={SMART[k].name} />)}
       </nav>
-      <span className="mono muted" style={{ textTransform: 'uppercase' }}>Minhas listas</span>
+      <span className="mono muted">Minhas listas</span>
       <nav className="card" style={{ padding: 6 }} aria-label="Minhas listas">
         {lists.map((l) => <Row key={l.id} to={l.id} icon={shared(l) ? 'users' : 'list'} color="neutro" label={l.name} />)}
         {creating ? (
@@ -104,7 +104,7 @@ function Lists({ tasks, lists, active, q, setQ }: { tasks: Task[]; lists: List[]
 
 const SUB: Record<string, string> = {
   importante: 'Tarefas marcadas com estrela',
-  planejado: 'Tarefas com data · as mais próximas primeiro',
+  planejado: 'Tarefas com data, as mais próximas primeiro',
   passos: 'Passos das metas que viraram tarefa',
   inbox: 'Tarefas sem lista',
 }

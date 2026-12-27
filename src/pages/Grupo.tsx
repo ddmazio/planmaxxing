@@ -187,7 +187,7 @@ function GroupView({ group }: { group: Group }) {
   return (
     <>
       <div className="row between" style={{ flexWrap: 'wrap', gap: 8, marginTop: -8 }}>
-        <span className="mono muted" style={{ textTransform: 'uppercase' }}>Grupo · {members.length} pessoa{members.length === 1 ? '' : 's'} · check-in · {WEEKDAYS[group.checkin_weekday]}</span>
+        <span className="mono muted" style={{ textTransform: 'uppercase' }}>Grupo, {members.length} pessoa{members.length === 1 ? '' : 's'}, check-in, {WEEKDAYS[group.checkin_weekday]}</span>
         <div className="row" style={{ gap: 8 }}>
           <button className="btn secondary small" onClick={() => setPrivacy(true)}><Icon name="lock" size={14} />Privacidade</button>
         </div>
@@ -198,7 +198,7 @@ function GroupView({ group }: { group: Group }) {
           <div className="card lime stack" style={{ gap: 12 }}>
             <div className="row between"><span className="h3">Check-in da semana {week}</span><span className="caption">{done} de {members.length} já fizeram</span></div>
             {myCheck && !editing ? (
-              <div className="row between"><span className="caption">Seu check-in está feito{myCheck.score != null ? ` · ${myCheck.score}%` : ''}.</span><button className="btn secondary small" style={{ background: 'var(--bg-surface)' }} onClick={() => setEditing(true)}>Editar</button></div>
+              <div className="row between"><span className="caption">Seu check-in está feito{myCheck.score != null ? `, ${myCheck.score}%` : ''}.</span><button className="btn secondary small" style={{ background: 'var(--bg-surface)' }} onClick={() => setEditing(true)}>Editar</button></div>
             ) : (
               <>
                 <div className="row" style={{ alignItems: 'baseline', gap: 8 }}><span className="big" style={{ fontSize: 44 }}>{myScore}%</span><span className="caption">da semana cumprida</span></div>
@@ -214,7 +214,7 @@ function GroupView({ group }: { group: Group }) {
             )}
           </div>
 
-          <span className="mono muted" style={{ textTransform: 'uppercase' }}>Semana {week} · placar e intenção</span>
+          <span className="mono muted" style={{ textTransform: 'uppercase' }}>Semana {week}, placar e intenção</span>
           {order.map((m) => {
             const sc = scores.find((x) => x.user_id === m.user_id)
             const gp = plans.filter((x) => x.user_id === m.user_id)
@@ -225,7 +225,7 @@ function GroupView({ group }: { group: Group }) {
                 <div className="row" style={{ gap: 10 }}>
                   <span className="avatar">{nameOf(m.user_id).charAt(0).toUpperCase()}</span>
                   <div className="grow stack" style={{ gap: 0 }}>
-                    <span className="medium">{m.user_id === me ? `${people.find((p) => p.id === me)?.display_name?.split(' ')[0] ?? 'Você'} (você)` : nameOf(m.user_id)}{m.role === 'admin' && <span className="caption muted"> · admin</span>}</span>
+                    <span className="medium">{m.user_id === me ? `${people.find((p) => p.id === me)?.display_name?.split(' ')[0] ?? 'Você'} (você)` : nameOf(m.user_id)}{m.role === 'admin' && <span className="caption muted">, admin</span>}</span>
                     {!sc && <span className="caption muted">ainda não fez o check-in</span>}
                   </div>
                   <span className="big" style={{ fontSize: 28 }}>{!sc ? '' : sc.score == null ? <Icon name="lock" size={16} /> : `${sc.score}%`}</span>
@@ -239,8 +239,8 @@ function GroupView({ group }: { group: Group }) {
                         <div className="row between caption"><span className="medium">{g.title}</span><span className="muted">{g.steps_total ? `${Math.round((g.steps_done / g.steps_total) * 100)}%` : ''}</span></div>
                         {g.done_definition && <span className="caption muted">{g.done_definition}</span>}
                         {g.steps_total > 0 && <div className="bar"><span style={{ width: `${(g.steps_done / g.steps_total) * 100}%`, background: g.area_color ? `var(--${g.area_color}-bg)` : undefined }} /></div>}
-                        {g.week_steps.length > 0 && <span className="caption muted">Esta semana: {g.week_steps.join(' · ')}</span>}
-                        {g.habits.length > 0 && <span className="caption muted">Hábitos: {g.habits.join(' · ')}</span>}
+                        {g.week_steps.length > 0 && <span className="caption muted">Esta semana: {g.week_steps.join(', ')}</span>}
+                        {g.habits.length > 0 && <span className="caption muted">Hábitos: {g.habits.join(', ')}</span>}
                       </div>
                     ))}
                   </div>
@@ -271,12 +271,12 @@ function GroupView({ group }: { group: Group }) {
           <SectionHead title="O que você mostra" action={<button className="caption muted" onClick={() => setPrivacy(true)}>mudar</button>} />
           <button className="card stack" style={{ textAlign: 'left', gap: 4 }} onClick={() => setPrivacy(true)}>
             <span className="medium">{SHARE.find(([v]) => v === myMember?.share)?.[1] ?? 'Placar e intenção'}</span>
-            <span className="caption muted">{SHARE.find(([v]) => v === myMember?.share)?.[2]}{myMember?.hidden_area_ids?.length ? ` · ${myMember.hidden_area_ids.length} área(s) nunca aparece(m)` : ''}</span>
+            <span className="caption muted">{SHARE.find(([v]) => v === myMember?.share)?.[2]}{myMember?.hidden_area_ids?.length ? `, ${myMember.hidden_area_ids.length} área(s) nunca aparece(m)` : ''}</span>
           </button>
 
           {admin && (
             <>
-              <SectionHead title="Convidadas" action={<span className="caption muted">{members.length} de 8 · 2 a 4 funcionam melhor</span>} />
+              <SectionHead title="Convidadas" action={<span className="caption muted">{members.length} de 8, 2 a 4 funcionam melhor</span>} />
               <div className="card stack" style={{ gap: 10 }}>
                 {invites.length > 0 && (
                   <div className="stack" style={{ gap: 6 }}>
@@ -360,7 +360,7 @@ function PrivacySheet({ group, member, areas, onClose, viewer, preview }: {
         {visibleGoals.map((g) => (
           <div key={g.id} className="stack" style={{ gap: 2 }}>
             <span className="caption medium">{g.title}</span>{g.def && <span className="caption muted">{g.def}</span>}
-            {share === 'all' && g.week.length > 0 && <span className="caption muted">Esta semana: {g.week.join(' · ')}</span>}
+            {share === 'all' && g.week.length > 0 && <span className="caption muted">Esta semana: {g.week.join(', ')}</span>}
           </div>
         ))}
         {share === 'nothing' && !visibleGoals.length && <span className="caption muted">Você participa do check-in só falando.</span>}

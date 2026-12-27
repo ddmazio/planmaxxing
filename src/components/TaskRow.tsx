@@ -6,7 +6,7 @@ import type { Area, List, Task, TaskItem } from '../lib/types'
 import { Icon } from './Icon'
 import { AreaTag, Check } from './ui'
 
-/** compact: no Hoje, a data de hoje não se repete (fica só a hora, como no Figma: “Casa · 18:00”). */
+/** compact: no Hoje, a data de hoje não se repete (fica só a hora, como no Figma: “Casa, 18:00”). */
 export function TaskRow({ task, lists, areas, compact, items, goalOfStep, href, selected, typed }: {
   task: Task; lists: List[]; areas: Area[]; compact?: boolean
   /** etapas da tarefa (para “2 de 4 etapas” e, no Hoje, a próxima etapa) */
@@ -41,7 +41,7 @@ export function TaskRow({ task, lists, areas, compact, items, goalOfStep, href, 
         {(meta.length > 0 || area || typed) && !task.completed_at && (
           <div className="row caption muted" style={{ gap: 6, flexWrap: 'wrap' }}>
             {typed && <span className="type-pill">Tarefa</span>}
-            {meta.map((m, i) => <span key={i} style={late && i === meta.length - 1 ? { color: 'var(--danger)' } : undefined}>{i ? '· ' : ''}{m}</span>)}
+            {meta.map((m, i) => <span key={i} style={late && i === meta.length - 1 ? { color: 'var(--danger)' } : undefined}>{i ? ', ' : ''}{m}</span>)}
             {task.repeat_rule && <Icon name="repeat" size={12} />}
             <AreaTag area={area} />
           </div>

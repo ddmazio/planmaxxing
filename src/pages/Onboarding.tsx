@@ -20,7 +20,7 @@ const zones = (() => { try { return (Intl as unknown as { supportedValuesOf: (k:
 const STEPS = ['Boas-vindas', 'Sobre você', 'Google Calendar', 'Áreas da vida', 'Finanças', 'Novo ciclo', 'Primeira meta']
 const FIN = ['renda', 'regra', 'contas fixas']
 const KEY = 'onboarding-step'
-const quarter = (d: string) => { const x = fromYmd(d); return `Q${Math.floor(x.getMonth() / 3) + 1} · ${x.getFullYear()}` }
+const quarter = (d: string) => { const x = fromYmd(d); return `Q${Math.floor(x.getMonth() / 3) + 1}, ${x.getFullYear()}` }
 const PRESETS = [{ n: 50, w: 30, t: '50 / 30 / 20', h: 'Necessidades, desejos e economias. O ponto de partida mais comum.' }, { n: 70, w: 20, t: '70 / 20 / 10', h: 'Quando as contas pesam mais, como aluguel alto.' }]
 const COLORS: AreaColor[] = ['trabalho', 'estudos', 'saude', 'relacoes', 'eu', 'neutro']
 
@@ -94,7 +94,7 @@ export function Onboarding() {
     } finally { setBusy(false) }
   }
 
-  const stepLabel = (i: number) => (i === 4 && step === 4 ? `${sub + 1} de 3 · ${FIN[sub]}` : null)
+  const stepLabel = (i: number) => (i === 4 && step === 4 ? `${sub + 1} de 3, ${FIN[sub]}` : null)
 
   return (
     <div className="onb">
@@ -116,7 +116,7 @@ export function Onboarding() {
         {step > 0 && step < 6 && (
           <div className="row between">
             <button className="btn ghost small" onClick={back}>← Voltar</button>
-            <span className="mono muted">{step === 4 ? `Finanças · ${sub + 1}/3` : step === 2 ? 'Pode pular' : `${step + 1} de 7`}</span>
+            <span className="mono muted">{step === 4 ? `Finanças, ${sub + 1}/3` : step === 2 ? 'Pode pular' : `${step + 1} de 7`}</span>
           </div>
         )}
 
@@ -248,7 +248,7 @@ export function Onboarding() {
             ))}
             <div className="card flush list">
               {([['Necessidades', rule.n], ['Desejos', rule.w], ['Economias', 100 - rule.n - rule.w]] as const).map(([l, p]) => (
-                <div key={l} className="list-row"><span className="grow">{l} · {p}%</span><span className="medium">{income ? $(Math.round((income * p) / 100)) : ''}</span></div>
+                <div key={l} className="list-row"><span className="grow">{l}, {p}%</span><span className="medium">{income ? $(Math.round((income * p) / 100)) : ''}</span></div>
               ))}
             </div>
             <p className="caption muted" style={{ margin: 0 }}>A regra vira o seu orçamento do mês. O app avisa quando uma parte chega perto do limite.</p>
@@ -286,7 +286,7 @@ export function Onboarding() {
             </>
           ) : (
             <>
-              <span className="mono muted">Novo ciclo · {quarter(start)}</span>
+              <span className="mono muted">Novo ciclo, {quarter(start)}</span>
               <h1 className="serif onb-title">Como vai ser este ciclo?</h1>
               <DurationPicker weeks={weeks} start={start} onChange={setWeeks} />
               <label className="field"><span>Começa em</span><input className="input" type="date" value={start} onChange={(e) => e.target.value && setStart(e.target.value)} /></label>

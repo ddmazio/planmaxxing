@@ -52,7 +52,7 @@ function NovoCiclo() {
       <PageHeader eyebrow={last ? `Último ciclo: ${last.name}` : 'Sem ciclo em curso'} title="Novo ciclo" />
       <div className="card stack" style={{ gap: 12 }}>
         <span className="serif" style={{ fontSize: 26, lineHeight: '30px' }}>{going ? 'Seu ritual de novo ciclo está guardado.' : 'Um ciclo novo começa pelo ritual.'}</span>
-        {going && <span className="tag-pill lime" style={{ alignSelf: 'flex-start' }}>{going.part ? `parte ${going.part} de 3 · ` : ''}parou em {going.name}</span>}
+        {going && <span className="tag-pill lime" style={{ alignSelf: 'flex-start' }}>{going.part ? `parte ${going.part} de 3, ` : ''}parou em {going.name}</span>}
         <p className="muted" style={{ margin: 0 }}>Você olha cada área, escolhe as de foco e o que quer TER no fim, define recompensas, 3 palavras, metas e projetos. No fim o app distribui tudo pelas semanas.</p>
         <Link className="btn primary" style={{ alignSelf: 'flex-start' }} to="/ciclo/trimestre"><Icon name="sparkle" size={16} />{going ? 'Continuar o ritual' : 'Começar o ritual'}</Link>
         <span className="caption muted">Dá para pausar a qualquer momento. O app guarda onde você parou.</span>
@@ -98,7 +98,7 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
 
   return (
     <div className="page wide">
-      <PageHeader eyebrow={`${cycle.name} · ${
+      <PageHeader eyebrow={`${cycle.name}, ${
         now === 0 ? `começa em ${daysUntil(cycle)} dia${daysUntil(cycle) === 1 ? '' : 's'}`
           : ended ? 'terminado'
           : now === TOTAL_WEEKS ? 'semana de revisão'
@@ -122,7 +122,7 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
       {(ended || now >= EXEC_WEEKS) && (
         <Link to="/ciclo/trimestre" className="card lime row between" style={{ flexWrap: 'wrap', gap: 8 }}>
           <div className="stack" style={{ gap: 2 }}><span className="medium">{ended ? `As ${TOTAL_WEEKS} semanas acabaram.` : now === TOTAL_WEEKS ? 'É a semana de revisão: hora do ritual.' : 'O ciclo está acabando.'}</span>
-            <span className="caption">Olhar para trás, decidir e organizar o próximo ciclo · 3 partes, no seu ritmo.</span></div>
+            <span className="caption">Olhar para trás, decidir e organizar o próximo ciclo, 3 partes, no seu ritmo.</span></div>
           <span className="btn primary small">Fazer o ritual do trimestre</span>
         </Link>
       )}
@@ -184,7 +184,7 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
           {cycle.words.length || cycle.who_is_she.length ? (
             <div className="card soft stack">
               {cycle.words.length > 0 && <div className="wordchips">{cycle.words.map((w) => <span key={w}>{w}</span>)}</div>}
-              {cycle.who_is_she.map((w) => <span key={w}>· {w}</span>)}
+              {cycle.who_is_she.map((w) => <span key={w}>{w}</span>)}
             </div>
           ) : <Empty>Escreva as palavras do ciclo e quem você quer ser no fim dele.</Empty>}
 
@@ -215,7 +215,7 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
           </>}
           {others.length > 0 && (
             <details className="card others">
-              <summary className="row between"><span className="medium">Outras áreas · {others.length}</span><span className="caption muted">sem metas neste ciclo</span></summary>
+              <summary className="row between"><span className="medium">Outras áreas, {others.length}</span><span className="caption muted">sem metas neste ciclo</span></summary>
               <div className="list" style={{ marginTop: 8 }}>
                 {others.map((a) => <Link key={a.id} to={`/ciclo/area/${a.id}`} className="list-row"><AreaIcon area={a} size={24} /><span className="grow">{a.name}</span>{a.score_now != null && <span className="caption muted mono">{Number(a.score_now)}/10</span>}<Icon name="chevron" size={16} className="faint" /></Link>)}
               </div>
@@ -394,7 +394,7 @@ export function AreaPage() {
       <header className="card stack" style={{ background: `var(--${area.color}-bg)`, color: `var(--${area.color}-fg)`, gap: 8 }}>
         <div className="row between" style={{ alignItems: 'flex-start', flexWrap: 'wrap', rowGap: 12 }}>
           <div className="stack" style={{ gap: 4 }}>
-            <span className="mono" style={{ textTransform: 'uppercase' }}>Área da vida · {area.is_fixed ? 'sempre ligada' : focus ? 'foco neste ciclo' : 'manutenção'}</span>
+            <span className="mono" style={{ textTransform: 'uppercase' }}>Área da vida, {area.is_fixed ? 'sempre ligada' : focus ? 'foco neste ciclo' : 'manutenção'}</span>
             <h1 className="h1 row" style={{ gap: 12 }}><AreaIcon area={area} size={40} />{area.name}</h1>
           </div>
           <div className="row" style={{ gap: 8 }}>

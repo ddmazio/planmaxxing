@@ -112,7 +112,7 @@ export function Hoje() {
   const listDone = doneSteps + habitsDone
   const pct = weekSteps.length ? Math.round((doneSteps / weekSteps.length) * 100) : null
 
-  const eyebrow = [fmt(now, 'EEEE · d MMM'), cycle && (inExec ? `semana ${week} de ${EXEC_WEEKS}` : week === TOTAL_WEEKS ? 'semana de revisão' : null)].filter(Boolean).join(' · ')
+  const eyebrow = [fmt(now, 'EEEE, d MMM'), cycle && (inExec ? `semana ${week} de ${EXEC_WEEKS}` : week === TOTAL_WEEKS ? 'semana de revisão' : null)].filter(Boolean).join(', ')
 
   return (
     <div className="page wide">
@@ -125,13 +125,13 @@ export function Hoje() {
       <RitualResume />
 
       <div className="hoje-hero">
-        {/* 4.1 · Agora / Livre */}
+        {/* 4.1, Agora / Livre */}
         {current ? (
           <Link to={`/agenda?evento=${current.id}`} className="card ink agora">
-            <div className="row between"><span className="mono agora-k">Agora · até {hhmm(current.ends_at)}</span><span className="mono agora-m">{mins(new Date(current.ends_at).getTime() - tick)} restantes</span></div>
+            <div className="row between"><span className="mono agora-k">Agora, até {hhmm(current.ends_at)}</span><span className="mono agora-m">{mins(new Date(current.ends_at).getTime() - tick)} restantes</span></div>
             <span className="serif agora-t">{current.title}</span>
             <div className="agora-bar"><span style={{ width: `${Math.min(100, ((tick - new Date(current.starts_at).getTime()) / (new Date(current.ends_at).getTime() - new Date(current.starts_at).getTime())) * 100)}%` }} /></div>
-            {next && <div className="row agora-next"><span className="mono agora-m">Depois</span><span className="grow">{hhmm(next.starts_at)} · {next.title}</span><Icon name="chevron" size={16} /></div>}
+            {next && <div className="row agora-next"><span className="mono agora-m">Depois</span><span className="grow">{hhmm(next.starts_at)}, {next.title}</span><Icon name="chevron" size={16} /></div>}
           </Link>
         ) : (
           <div className="card lime agora livre">
@@ -148,12 +148,12 @@ export function Hoje() {
           </div>
         )}
 
-        {/* 4.2 · Placar da semana */}
+        {/* 4.2, Placar da semana */}
         {cycle ? (
           <div className="card stack placar">
             <button className="placar-head" aria-expanded={placarOpen} aria-controls="placar-corpo" onClick={togglePlacar}>
               <span className="grow stack" style={{ gap: 2, textAlign: 'left' }}>
-                <span className="mono muted">{cycle.name} · {inExec ? `semana ${week} de ${EXEC_WEEKS}` : week === TOTAL_WEEKS ? 'semana de revisão' : week === 0 ? 'começa em breve' : 'terminou'}</span>
+                <span className="mono muted">{cycle.name}, {inExec ? `semana ${week} de ${EXEC_WEEKS}` : week === TOTAL_WEEKS ? 'semana de revisão' : week === 0 ? 'começa em breve' : 'terminou'}</span>
                 <span className="medium">Placar da semana</span>
               </span>
               <span className="serif placar-n">{pct == null ? '–' : `${pct}%`}</span>
@@ -198,7 +198,7 @@ export function Hoje() {
       )}
 
       <div className="grid2">
-        {/* 4.4 · Para hoje: passos, tarefas e hábitos numa lista só */}
+        {/* 4.4, Para hoje: passos, tarefas e hábitos numa lista só */}
         <div className="stack">
           <FoldHead title="Para hoje" count={`${listDone} de ${listTotal}`} open={listOpen} onToggle={toggleList} controls="para-hoje" />
           {listOpen ? (
@@ -252,14 +252,14 @@ export function Hoje() {
             </div>
           ) : (
             <button className="card fold-sum" onClick={toggleList}>
-              <span className="caption medium">{listTotal - listDone} pendentes{suggestion ? ` · próximo: ${suggestion.title}` : ''}</span>
+              <span className="caption medium">{listTotal - listDone} pendentes{suggestion ? `, próximo: ${suggestion.title}` : ''}</span>
               <div className="bar"><span style={{ width: `${listTotal ? (listDone / listTotal) * 100 : 0}%` }} /></div>
             </button>
           )}
         </div>
 
         <div className="stack">
-          {/* 4.3 · Agenda de hoje */}
+          {/* 4.3, Agenda de hoje */}
           <FoldHead title="Agenda de hoje" count={String(visibleEvents.length)} open={agendaOpen} onToggle={toggleAgenda} controls="agenda-hoje" />
           {agendaOpen ? (
             <div id="agenda-hoje" className="stack" style={{ gap: 8 }}>
@@ -279,7 +279,7 @@ export function Hoje() {
           ) : (
             <button className="card fold-sum row" onClick={toggleAgenda}>
               <span className="dots-stack">{visibleEvents.slice(0, 4).map((e) => <span key={e.id} style={{ background: cals.paint(e).fg }} />)}</span>
-              <span className="caption medium grow" style={{ textAlign: 'left' }}>{next ? `Próximo às ${hhmm(next.starts_at)} · ${next.title}` : visibleEvents.length ? `${visibleEvents.length} hoje, nada mais pela frente` : 'Nada na agenda hoje.'}</span>
+              <span className="caption medium grow" style={{ textAlign: 'left' }}>{next ? `Próximo às ${hhmm(next.starts_at)}, ${next.title}` : visibleEvents.length ? `${visibleEvents.length} hoje, nada mais pela frente` : 'Nada na agenda hoje.'}</span>
             </button>
           )}
 

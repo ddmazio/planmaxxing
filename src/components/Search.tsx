@@ -56,7 +56,7 @@ function Palette({ onClose, onNew }: { onClose: () => void; onNew: (k: QuickKind
       ...tasks.filter((x) => m(x.title) || m(x.notes)).sort((a, b) => Number(!!a.completed_at) - Number(!!b.completed_at))
         .map((x) => ({ kind: x.completed_at ? 'Tarefa feita' : 'Tarefa', title: x.title, sub: lists.find((l) => l.id === x.list_id)?.name, to: `/tarefa/${x.id}` })),
       ...goals.filter((x) => m(x.title) || m(x.done_definition)).map((x) => ({ kind: 'Meta', title: x.title, sub: x.done_definition ?? undefined, to: '/ciclo' })),
-      ...steps.filter((x) => m(x.title)).map((x) => ({ kind: 'Passo', title: x.title, sub: `semana ${x.week} · ${goals.find((g) => g.id === x.goal_id)?.title ?? ''}`, to: '/ciclo' })),
+      ...steps.filter((x) => m(x.title)).map((x) => ({ kind: 'Passo', title: x.title, sub: `semana ${x.week}, ${goals.find((g) => g.id === x.goal_id)?.title ?? ''}`, to: '/ciclo' })),
       ...events.filter((x) => m(x.title)).sort((a, b) => Number(a.starts_at < today) - Number(b.starts_at < today))
         .map((x) => ({ kind: 'Agenda', title: x.title, sub: fmt(new Date(x.starts_at), x.all_day ? 'EEE, d MMM' : "EEE, d MMM 'às' HH:mm"), to: `/agenda?evento=${x.id}` })),
       ...lists.filter((x) => m(x.name)).map((x) => ({ kind: 'Lista', title: x.name, to: `/tarefas/${x.id}` })),

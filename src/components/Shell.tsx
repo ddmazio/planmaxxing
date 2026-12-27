@@ -13,16 +13,29 @@ import { currentCycle, weekOf, execWeeks, totalWeeks } from '../lib/cycle'
 import { Icon } from './Icon'
 import { QuickAdd } from './QuickAdd'
 import { GOTO, Search } from './Search'
-import { AreaIcon, Toast } from './ui'
+import { AreaIcon, Sheet, Toast } from './ui'
 import { shownAreas } from '../lib/areas'
 
-/** menu de baixo no celular: o + fica no meio; Hoje mora no botão Início do topo */
-const MAIN_LEFT: [string, string, string][] = [['/agenda', 'Agenda', 'calendar'], ['/tarefas', 'Tarefas', 'check']]
-const MAIN_RIGHT: [string, string, string][] = [['/financas', 'Finanças', 'wallet'], ['/ciclo', 'Ciclo', 'target']]
-const SIDE: [string, string, string][] = [
-  ['/', 'Hoje', 'home'], ['/agenda', 'Agenda', 'calendar'], ['/tarefas', 'Tarefas', 'check'], ['/financas', 'Finanças', 'wallet'],
-  ['/ciclo', 'Plano do ciclo', 'target'], ['/reflexoes', 'Reflexões', 'book'], ['/grupo', 'Grupo', 'users'],
+/** menu de baixo no celular: Hoje, Ciclo, + no meio, Agenda e Tarefas. Finanças e o resto ficam no menu do avatar */
+const MAIN_LEFT: [string, string, string][] = [['/', 'Hoje', 'home'], ['/ciclo', 'Ciclo', 'target']]
+const MAIN_RIGHT: [string, string, string][] = [['/agenda', 'Agenda', 'calendar'], ['/tarefas', 'Tarefas', 'check']]
+/** abas do topo no computador */
+const TOP: [string, string][] = [['/', 'Hoje'], ['/ciclo', 'Plano'], ['/agenda', 'Agenda'], ['/tarefas', 'Tarefas'], ['/financas', 'Finanças']]
+/** o resto mora na barra lateral (computador) e no menu do avatar (celular) */
+const SIDE: [string, string, string][] = [['/grupo', 'Grupo', 'users'], ['/reflexoes', 'Reflexões', 'book']]
+const MORE: [string, string, string, string][] = [
+  ['/financas', 'Finanças', 'wallet', 'Orçamento do mês e lançamentos'], ['/reflexoes', 'Reflexões', 'book', 'Rituais e ciclos que já passaram'],
+  ['/grupo', 'Grupo', 'users', 'Pessoas com quem você divide o ciclo'], ['/config', 'Configurações', 'settings', 'Perfil, áreas, conexões e aparência'],
 ]
+/** quanto falta para o ciclo começar, em palavras */
+function startsIn(starts: string) { const d = Math.round((new Date(starts + 'T12:00').getTime() - new Date(new Date().toDateString() + ' 12:00').getTime()) / 864e5); return d <= 1 ? 'começa amanhã' : `começa em ${d} dias` }
+function cycleLine(cycle: Cycle | undefined | null, week: number, EW: number, TW: number) {
+  if (!cycle) return 'Sem ciclo em curso'
+  if (week === 0) return `${cycle.name}, ${startsIn(cycle.starts_on)}`
+  if (week > TW) return `${cycle.name}, terminou`
+  if (week > EW) return `${cycle.name}, semana de revisão`
+  return `${cycle.name}, semana ${week} de ${EW}`
+}
 
 export function Shell() {
   const [quick, setQuick] = useState(false)
@@ -30,6 +43,7 @@ export function Shell() {
   const [rail, setRail] = useState(() => { try { return localStorage.getItem('tf-rail') === '1' } catch { return false } })
   const toggleRail = () => setRail((r) => { try { localStorage.setItem('tf-rail', r ? '0' : '1') } catch { /* */ } return !r })
   const [search, setSearch] = useState(false)
+  const [meOpen, setMeOpen] = useState(false)
   const toast = useToast()
   const { demo, profile } = useAuth()
   const { rows: areas } = useRows<Area>('areas', { eq: { archived: false }, order: { column: 'position' } })
@@ -41,8 +55,9 @@ export function Shell() {
   const cicloZone = ['/ciclo', '/reflexoes', '/grupo', '/convite', '/habito', '/semana', '/trimestre'].some((p) => loc.pathname.startsWith(p))
   // no ritual de novo ciclo o “+ Novo” sai da tela: o foco é planejar, não lançar coisas soltas
   const inRitual = loc.pathname.startsWith('/ciclo/trimestre')
-  const isTab = (to: string) => (to === '/ciclo' ? cicloZone : loc.pathname.startsWith(to))
-  const isActive = (to: string) => (to === '/' ? loc.pathname === '/' : to === '/ciclo' ? loc.pathname.startsWith('/ciclo') && !loc.pathname.startsWith('/ciclo/area') : to === '/grupo' ? loc.pathname.startsWith('/grupo') || loc.pathname.startsWith('/convite') : loc.pathname.startsWith(to))
+  const isTab = (to: string) => (to === '/' ? loc.pathname === '/' : to === '/ciclo' ? cicloZone : loc.pathname.startsWith(to))
+  const isTop = (to: string) => (to === '/' ? loc.pathname === '/' : to === '/ciclo' ? ['/ciclo', '/habito', '/semana', '/trimestre'].some((p) => loc.pathname.startsWith(p)) : loc.pathname.startsWith(to))
+  const isActive = (to: string) => (to === '/grupo' ? loc.pathname.startsWith('/grupo') || loc.pathname.startsWith('/convite') : loc.pathname.startsWith(to))
 
   const nav = useNavigate()
   const [quickKind, setQuickKind] = useState<QuickKind | null>(null)
@@ -95,13 +110,19 @@ export function Shell() {
     <div className={'app' + (rail ? ' rail' : '')}>
       <aside className="sidebar" aria-label="Navegação">
         <div className="brand">
-          <Logo size={40} />
-          <span className="grow brand-text">Twelvefold<span className="brand-sub">{!cycle ? 'Sem ciclo em curso' : week === 0 ? `${cycle.name} · começa em breve` : week > TW ? `${cycle.name} · terminou` : week > EW ? `${cycle.name} · semana de revisão` : `${cycle.name} · semana ${week} de ${EW}`}</span></span>
+          <Logo size={36} />
+          <span className="grow brand-text">Twelvefold</span>
           <button className="rail-toggle" onClick={toggleRail} aria-label={rail ? 'Abrir o menu' : 'Recolher o menu'} aria-expanded={!rail} title={rail ? 'Abrir o menu' : 'Recolher o menu'}><Icon name="panel" size={20} /></button>
         </div>
+        <NavLink to="/config" className="side-me" aria-label="Perfil e configurações" title="Perfil e configurações">
+          <span className="avatar">{name.charAt(0).toUpperCase()}</span>
+          <span className="grow stack nav-label" style={{ gap: 0, minWidth: 0 }}>
+            <span className="medium ellipsis">{name}</span>
+            <span className="caption muted ellipsis">{cycleLine(cycle, week, EW, TW)}</span>
+          </span>
+        </NavLink>
         <button className="side-search" onClick={() => setSearch(true)} title="Buscar (⌘K)"><Icon name="search" size={16} /><span className="grow">Buscar</span><span className="kbd">⌘K</span></button>
         <div className="side-scroll">
-        <div className="nav-section mono faint">Principal</div>
         {SIDE.map(([to, label, icon]) => (
           <NavLink key={to} to={to} title={label} className={() => 'nav-item' + (isActive(to) ? ' active' : '')}><Icon name={icon} /><span className="nav-label">{label}</span></NavLink>
         ))}
@@ -113,21 +134,15 @@ export function Shell() {
         ))}
         <NavLink to="/config/areas" title="Editar áreas" className="nav-item faint" style={{ paddingTop: 8, paddingBottom: 8 }}><Icon name="plus" size={16} /><span className="nav-label">Editar áreas</span></NavLink>
         </div>
-        <NavLink to="/config" className={() => 'nav-item side-user' + (isActive('/config') ? ' active' : '')} aria-label="Configurações">
-          <span className="avatar">{name.charAt(0).toUpperCase()}</span>
-          <span className="grow stack" style={{ gap: 0 }}>
-            <span className="medium" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
-            <span className="caption muted">{!cycle ? 'Sem ciclo em curso' : week === 0 ? `${cycle.name} · começa em breve` : week > TW ? `${cycle.name} · terminou` : `${cycle.name} · semana ${week}`}</span>
-          </span>
-          <Icon name="settings" size={16} className="faint" />
-        </NavLink>
       </aside>
 
       <main className="main">
         <div className={'topbar' + (inRitual ? ' bare' : '')}>
-          <Link to="/config" className="topbar-me mobile-only" aria-label="Perfil e configurações">{name.charAt(0).toUpperCase()}</Link>
+          <button className="topbar-me mobile-only" aria-label="Menu: finanças, reflexões, grupo e configurações" onClick={() => setMeOpen(true)}>{name.charAt(0).toUpperCase()}</button>
+          {!inRitual && <nav className="top-tabs desktop-only" aria-label="Navegação principal">
+            {TOP.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'} className={() => (isTop(to) ? 'active' : '')}>{label}</NavLink>)}
+          </nav>}
           <span className="grow" />
-          <NavLink to="/" end className={({ isActive: on }) => 'icon-btn mobile-only' + (on ? ' ink' : '')} aria-label="Início"><Icon name="home" size={19} /></NavLink>
           <button className="icon-btn mobile-only" aria-label="Buscar" onClick={() => setSearch(true)}><Icon name="search" size={19} /></button>
           {!inRitual && <button className="btn primary new-btn desktop-only" onClick={() => openNew()}><Icon name="plus" size={16} />Novo</button>}
         </div>
@@ -149,6 +164,19 @@ export function Shell() {
         ))}
       </nav>
 
+      <Sheet open={meOpen} onClose={() => setMeOpen(false)} title={name}>
+        <span className="caption muted" style={{ marginTop: -8 }}>{cycleLine(cycle, week, EW, TW)}</span>
+        <div className="card flush list me-menu">
+          {[...MORE, ...(owner ? [['/config/admin', 'Painel do app', 'grid', 'Só você vê: testes e convites'] as [string, string, string, string]] : [])].map(([to, label, icon, sub]) => (
+            <Link key={to} to={to} className="list-row" onClick={() => setMeOpen(false)}>
+              <span className="me-ico"><Icon name={icon} size={18} /></span>
+              <span className="grow stack" style={{ gap: 0 }}><span>{label}</span><span className="caption muted">{sub}</span></span>
+              <Icon name="chevron" size={16} className="faint" />
+            </Link>
+          ))}
+        </div>
+        <span className="caption muted">Finanças nunca aparecem para o grupo.</span>
+      </Sheet>
       <Search open={search} onClose={() => setSearch(false)} onNew={(k) => openNew(k)} />
       <QuickAdd open={quick} onClose={() => setQuick(false)} onDone={toast.show} initialKind={quickKind} />
       {undo ? (

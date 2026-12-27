@@ -12,7 +12,7 @@ export const AREA_CATALOG: AreaPreset[] = [
   { key: 'mental', name: 'Saúde mental', color: 'saude', icon: 'leaf', match: /saude mental|^mente/ },
   { key: 'financeiro', name: 'Financeiro', color: 'financas', icon: 'wallet', match: /^financ/ },
   { key: 'gratidao', name: 'Gratidão e felicidade', color: 'estudos', icon: 'smile', match: /gratid|felicidade/ },
-  { key: 'application', name: 'Application', color: 'estudos', icon: 'cap', hint: 'candidaturas para mestrado ou graduação', match: /^application|candidatura/ },
+  { key: 'application', name: 'Candidaturas', color: 'estudos', icon: 'cap', hint: 'candidaturas para mestrado ou graduação', match: /^application|candidatura/ },
 ]
 
 export const normName = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')

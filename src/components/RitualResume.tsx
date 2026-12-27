@@ -13,7 +13,7 @@ export function RitualResume() {
       <span className="owner-ico"><Icon name="sparkle" size={16} /></span>
       <span className="grow stack" style={{ gap: 0, minWidth: 0 }}>
         <span className="medium">Ritual de novo ciclo em andamento</span>
-        <span className="caption muted">{d.part ? `Parte ${d.part} de 3 · ` : ''}parou em {d.name}{d.updated ? ` · ${formatDistanceToNow(new Date(d.updated), { addSuffix: true, locale: ptBR })}` : ''}</span>
+        <span className="caption muted">{d.part ? `Parte ${d.part} de 3, ` : ''}parou em {d.name}{d.updated ? `, ${formatDistanceToNow(new Date(d.updated), { addSuffix: true, locale: ptBR })}` : ''}</span>
       </span>
       <span className="btn primary small">Continuar</span>
     </Link>

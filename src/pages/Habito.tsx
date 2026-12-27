@@ -18,7 +18,7 @@ export function freqLabel(days: number[]) {
   if (days.length === 7) return 'Diário'
   if (days.length === 5 && [1, 2, 3, 4, 5].every((d) => days.includes(d))) return 'Dias úteis'
   if (days.length === 2 && days.includes(0) && days.includes(6)) return 'Fins de semana'
-  return `${days.length}x por semana · ${WEEK.filter((d) => days.includes(d)).map((d) => NAME[d]).join(', ')}`
+  return `${days.length}x por semana, ${WEEK.filter((d) => days.includes(d)).map((d) => NAME[d]).join(', ')}`
 }
 
 const mondayOf = (d: Date) => addDays(d, -((d.getDay() + 6) % 7))
@@ -91,7 +91,7 @@ export function Habito() {
 
       <header className="stack" style={{ gap: 4 }}>
         <h1 className="h1">{h.title}</h1>
-        <span className="mono muted" style={{ textTransform: 'uppercase' }}>{freqLabel(h.days)}{h.created_at ? ` · desde ${fmt(fromYmd(createdAt), 'd MMM')}` : ''}{area ? ` · ${area.name}` : ''}</span>
+        <span className="mono muted" style={{ textTransform: 'uppercase' }}>{freqLabel(h.days)}{h.created_at ? `, desde ${fmt(fromYmd(createdAt), 'd MMM')}` : ''}{area ? `, ${area.name}` : ''}</span>
       </header>
 
       <div className="habit-stats">
@@ -101,7 +101,7 @@ export function Habito() {
       </div>
 
       <div className="card stack">
-        <span className="mono muted" style={{ textTransform: 'uppercase' }}>{cycle ? `${cycle.name} · ${execWeeks(cycle)} semanas` : 'Últimas 12 semanas'}</span>
+        <span className="mono muted" style={{ textTransform: 'uppercase' }}>{cycle ? `${cycle.name}, ${execWeeks(cycle)} semanas` : 'Últimas 12 semanas'}</span>
         <div className="habit-cal" role="grid" aria-label="Calendário do hábito">
           <div className="hc-row" role="row">{WEEK.map((d, i) => <span key={i} className="mono faint hc-head" role="columnheader">{LETTER[d]}</span>)}</div>
           {weeks.map((w) => (

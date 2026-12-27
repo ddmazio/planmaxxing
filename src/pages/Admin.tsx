@@ -90,9 +90,9 @@ export function ConfigAdmin() {
     <button key={p.id} className="list-row" onClick={() => !p.admin && setOpen(p)} disabled={p.admin}>
       <span className="avatar">{(p.name || p.email).charAt(0).toUpperCase()}</span>
       <span className="grow stack" style={{ gap: 0, textAlign: 'left', minWidth: 0 }}>
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name || p.email}{p.admin && <span className="caption muted"> · você</span>}</span>
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name || p.email}{p.admin && <span className="caption muted">, você</span>}</span>
         <span className="caption muted" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {p.name ? `${p.email} · ` : ''}{p.blocked ? 'bloqueada' : p.pending ? `convite enviado ${ago(p.created_at)}, ainda não entrou` : p.last_sign_in_at ? `entrou ${ago(p.last_sign_in_at)}` : ''}
+          {p.name ? `${p.email}, ` : ''}{p.blocked ? 'bloqueada' : p.pending ? `convite enviado ${ago(p.created_at)}, ainda não entrou` : p.last_sign_in_at ? `entrou ${ago(p.last_sign_in_at)}` : ''}
         </span>
       </span>
       {testers.has(p.id) && <span className="tag-pill lime">testadora</span>}
@@ -118,7 +118,7 @@ export function ConfigAdmin() {
 
       <div className="painel-grid">
         <div className="stack">
-          <span className="mono muted">Pessoas{people ? ` · ${active.length}` : ''}</span>
+          <span className="mono muted">Pessoas{people ? `, ${active.length}` : ''}</span>
           <div className="card stack">
             <form className="row" style={{ gap: 8, flexWrap: 'wrap' }} onSubmit={(e) => { e.preventDefault(); if (email) invite() }}>
               <input className="input grow" style={{ minWidth: 180 }} type="email" required maxLength={254} placeholder="email@da.pessoa" aria-label="E-mail de quem convidar" value={email} onChange={(e) => setEmail(e.target.value.trim())} />
@@ -138,7 +138,7 @@ export function ConfigAdmin() {
             {people === null ? <div className="list-row caption muted">Carregando…</div> : active.map(row)}
           </div>
           {blocked.length > 0 && <>
-            <span className="mono muted">Bloqueadas · {blocked.length}</span>
+            <span className="mono muted">Bloqueadas, {blocked.length}</span>
             <div className="card flush list">{blocked.map(row)}</div>
           </>}
 
@@ -209,7 +209,7 @@ export function ConfigAdmin() {
           <div className="stack" style={{ gap: 14 }}>
             <div className="stack" style={{ gap: 2 }}>
               <h2 id="admin-person" className="h2">{open.name || open.email}</h2>
-              <span className="caption muted">{open.email} · conta criada {ago(open.created_at)}{open.last_sign_in_at ? ` · entrou ${ago(open.last_sign_in_at)}` : ' · ainda não entrou'}</span>
+              <span className="caption muted">{open.email}, conta criada {ago(open.created_at)}{open.last_sign_in_at ? `, entrou ${ago(open.last_sign_in_at)}` : ', ainda não entrou'}</span>
             </div>
             {!open.blocked && (
               <div className="row" style={{ gap: 12 }}>

@@ -59,7 +59,7 @@ export function Config() {
     <div className="page" style={{ maxWidth: 720 }}>
       <button className="row caption muted" style={{ gap: 4, alignSelf: 'flex-start' }} onClick={() => (window.history.length > 1 ? window.history.back() : (window.location.href = '/'))}><Icon name="back" size={16} />Voltar</button>
       <PageHeader eyebrow="Perfil" title="Configurações" />
-      <span className="caption muted" style={{ marginTop: -12 }}>{city} ({gmt(tz)}){google ? ' · conta Google' : ''}{session?.user.email ? ` · ${session.user.email}` : ''}</span>
+      <span className="caption muted" style={{ marginTop: -12 }}>{city} ({gmt(tz)}){google ? ', conta Google' : ''}{session?.user.email ? `, ${session.user.email}` : ''}</span>
 
       <div className="card stack">
         <label className="field"><span>Nome</span><input className="input" defaultValue={profile.display_name} maxLength={80} onBlur={(e) => e.target.value.trim() && saveProfile({ display_name: e.target.value.trim() })} /></label>
@@ -84,7 +84,7 @@ export function Config() {
           <div className="seg small" style={{ minWidth: 220 }}>{(['system', 'light', 'dark'] as Theme[]).map((t) => <button key={t} className={theme === t ? 'on' : ''} onClick={() => setTheme(t)}>{t === 'system' ? 'Sistema' : t === 'light' ? 'Claro' : 'Escuro'}</button>)}</div>
         </Row>
         <Row icon="note" label="Idioma" value="Português" />
-        <Row icon="wallet" label="Moeda" value={`${CURRENCY_INFO[profile.currency_main]?.name.split(' ')[0] ?? profile.currency_main}${extra.length ? ` · também ${extra.join(', ')}` : ''}`} onClick={() => setCurOpen(true)} />
+        <Row icon="wallet" label="Moeda" value={`${CURRENCY_INFO[profile.currency_main]?.name.split(' ')[0] ?? profile.currency_main}${extra.length ? `, também ${extra.join(', ')}` : ''}`} onClick={() => setCurOpen(true)} />
       </div>
       <div className="card caption muted stack" style={{ gap: 6 }}>
         <span className="mono">Instalar o app</span>
@@ -194,7 +194,7 @@ export function ConfigNotificacoes() {
 
       <span className="mono muted">Dia a dia</span>
       <div className="card flush list">
-        {line('Resumo da manhã', `${p.morning.time} · passos e agenda`, p.morning.on, (v) => set('morning', { on: v }), <Time label="Hora do resumo" value={p.morning.time} onChange={(v) => set('morning', { time: v })} />)}
+        {line('Resumo da manhã', `${p.morning.time}, passos e agenda`, p.morning.on, (v) => set('morning', { on: v }), <Time label="Hora do resumo" value={p.morning.time} onChange={(v) => set('morning', { time: v })} />)}
         {line('Lembretes de hábitos', 'no horário de cada hábito', p.habits.on, (v) => set('habits', { on: v }))}
         {line('Compromissos', 'conforme o lembrete de cada evento e tarefa', p.events.on, (v) => set('events', { on: v }))}
       </div>
@@ -265,7 +265,7 @@ export function ConfigDados() {
 
       <span className="mono muted">Conexões</span>
       <div className="card flush list">
-        <div className="list-row"><Icon name="calendar" /><div className="grow stack" style={{ gap: 0 }}><span>Google Calendar</span><span className="caption muted">{google ? `conectado${google.account_email ? ` · ${google.account_email}` : ''}` : 'não conectado'}</span></div>
+        <div className="list-row"><Icon name="calendar" /><div className="grow stack" style={{ gap: 0 }}><span>Google Calendar</span><span className="caption muted">{google ? `conectado${google.account_email ? `, ${google.account_email}` : ''}` : 'não conectado'}</span></div>
           {!google && <Link className="caption medium" to="/config/conexoes">Conectar</Link>}</div>
         {google && <button className="list-row" disabled={busy} style={{ color: 'var(--danger)' }} onClick={async () => {
           if (!window.confirm('Desconectar o Google e apagar do app os eventos que vieram de lá? Os eventos continuam no Google. O que você criou no app fica.')) return
