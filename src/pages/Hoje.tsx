@@ -8,17 +8,17 @@ import { isToday, postponeTask, toggleTask } from '../lib/tasks'
 import { undoable } from '../lib/undo'
 import { SwipeRow } from '../components/SwipeRow'
 import { execWeeks, totalWeeks, weekOf } from '../lib/cycle'
-import { areaExecution, cycleWeekDays, execEnd } from '../lib/execution'
+import { cycleWeekDays, execEnd } from '../lib/execution'
 import type { CalEvent, Habit, HabitLog, List, Step, Task, TaskItem } from '../lib/types'
 import { TaskRow } from '../components/TaskRow'
-import { AreaIcon, AreaTag, Check, Empty, SectionHead } from '../components/ui'
+import { AreaTag, Check, Empty } from '../components/ui'
 import { Icon } from '../components/Icon'
 import type { ShellCtx } from '../components/Shell'
 import { useCycle } from './Ciclo'
 import { useCalendars } from '../lib/calendars'
 import { useFeature } from '../lib/app'
-import { shownAreas } from '../lib/areas'
 import { RitualResume } from '../components/RitualResume'
+import { Flor, daysDone } from '../components/Flor'
 
 const toggleStep = async (s: Step) => {
   await update<Step>('steps', s.id, { done_at: s.done_at ? null : new Date().toISOString() })
@@ -85,7 +85,6 @@ export function Hoje() {
   const logsToday = logs.filter((l) => l.day === today)
   const weekSteps = inExec ? steps.filter((s) => s.week === week) : []
   const doneSteps = weekSteps.filter((s) => s.done_at).length
-  const exec = areaExecution({ areas: shownAreas(areas).filter((a) => !a.is_fixed), goals, steps, habits, logs, week, days, today })
   const goalOf = (id: string) => goals.find((g) => g.id === id)
   const first = profile?.display_name?.split(' ')[0]
   const q = cycle ? quote(cycle.who_is_she) : null
@@ -100,11 +99,10 @@ export function Hoje() {
   const next = timed.find((e) => e.starts_at > nowIso)
   const pendingSteps = weekSteps.filter((s) => !s.done_at)
   const suggest = useFeature('sugestao_agora')
-  const suggestion = !suggest ? null : pendingSteps[0] ? { title: pendingSteps[0].title, sub: goalOf(pendingSteps[0].goal_id)?.title ?? 'passo da semana', to: '/ciclo' }
-    : todays[0] ? { title: todays[0].title, sub: 'tarefa de hoje', to: `/tarefa/${todays[0].id}` } : null
+  const suggestion = !suggest ? null : pendingSteps[0] ? { title: pendingSteps[0].title, sub: goalOf(pendingSteps[0].goal_id)?.title ?? 'passo da semana', to: '/ciclo', done: () => toggleStep(pendingSteps[0]), area: areas.find((a) => a.id === goalOf(pendingSteps[0].goal_id)?.area_id) }
+    : todays[0] ? { title: todays[0].title, sub: 'tarefa de hoje', to: `/tarefa/${todays[0].id}`, done: () => toggleTask(todays[0]), area: areas.find((a) => a.id === todays[0].area_id) } : null
 
-  const [agendaOpen, toggleAgenda] = useFold('agenda', false)
-  const [placarOpen, togglePlacar] = useFold('placar', false)
+  const [agendaOpen, toggleAgenda] = useFold('agenda', true)
   const [listOpen, toggleList] = useFold('parahoje', true)
   const [kind, setKind] = useState<Kind>('tudo')
   const habitsDone = habitsToday.filter((h) => logsToday.some((l) => l.habit_id === h.id)).length
@@ -112,88 +110,85 @@ export function Hoje() {
   const listDone = doneSteps + habitsDone
   const pct = weekSteps.length ? Math.round((doneSteps / weekSteps.length) * 100) : null
 
-  const eyebrow = [fmt(now, 'EEEE, d MMM'), cycle && (inExec ? `semana ${week} de ${EXEC_WEEKS}` : week === TOTAL_WEEKS ? 'semana de revisão' : null)].filter(Boolean).join(', ')
+
+  const pend = listTotal - listDone
+  const comp = visibleEvents.filter((e) => e.all_day || e.ends_at > nowIso).length
+  const headline = pend || comp ? `${pend} ${pend === 1 ? 'coisa' : 'coisas'} e ${comp} ${comp === 1 ? 'compromisso' : 'compromissos'}` : 'Dia livre'
+  const startsDays = cycle && week === 0 ? Math.max(1, Math.round((fromYmd(cycle.starts_on).getTime() - fromYmd(today).getTime()) / 864e5)) : 0
+  const petals = inExec ? daysDone(days, logs.map((l) => l.day), weekSteps.map((s) => s.done_at)) : 0
 
   return (
     <div className="page wide">
-      <header className="row between" style={{ alignItems: 'flex-start' }}>
-        <div className="stack grow" style={{ gap: 2 }}>
-          <span className="mono muted" style={{ textTransform: 'uppercase' }}>{eyebrow}</span>
-          <h1 className="h1">{greeting(now)}{first ? `, ${first}` : ''}</h1>
+      <header className="row between" style={{ alignItems: 'flex-end', flexWrap: 'wrap', rowGap: 12 }}>
+        <div className="stack grow" style={{ gap: 4 }}>
+          <span className="muted">{fmt(now, "EEEE, d 'de' MMMM")}</span>
+          <span className="medium muted">{greeting(now)}{first ? `, ${first}` : ''}. {pend || comp ? 'Hoje tem' : 'Hoje é'}</span>
+          <h1 className="hoje-title">{headline}</h1>
         </div>
+        {inExec && <div className="hoje-stats desktop-only">
+          <div className="stack" style={{ gap: 0 }}><span className="caption muted">Placar da semana</span><span className="row" style={{ gap: 8 }}><span className="serif">{pct == null ? '–' : `${pct}%`}</span>{pct != null && pct >= 85 && <span className="pill ok caption medium">semana boa</span>}</span></div>
+          <div className="stack" style={{ gap: 0 }}><span className="caption muted">Semana</span><span className="serif">{week} de {EXEC_WEEKS}</span></div>
+        </div>}
       </header>
       <RitualResume />
 
+      {cycle && week === 0 && !loading ? (
+        <div className="card stack" style={{ gap: 12 }}>
+          <span className="agora-t" style={{ fontWeight: 600, fontSize: 22, lineHeight: '28px' }}>Seu ciclo {startsDays === 1 ? 'começa amanhã' : `começa em ${startsDays} dias`}</span>
+          <span className="muted">{cycle.name} tem {EXEC_WEEKS} semanas, de {fmt(fromYmd(cycle.starts_on), "d 'de' MMMM")} a {fmt(fromYmd(execEnd(cycle)), "d 'de' MMMM")}. Que tal deixar a primeira semana pronta?</span>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><Link to="/ciclo/ritual" className="btn primary">Preparar a semana 1</Link><Link to="/ciclo" className="btn ghost">Ver o plano</Link></div>
+        </div>
+      ) : (
       <div className="hoje-hero">
-        {/* 4.1, Agora / Livre */}
         {current ? (
           <Link to={`/agenda?evento=${current.id}`} className="card ink agora">
-            <div className="row between"><span className="mono agora-k">Agora, até {hhmm(current.ends_at)}</span><span className="mono agora-m">{mins(new Date(current.ends_at).getTime() - tick)} restantes</span></div>
-            <span className="serif agora-t">{current.title}</span>
+            <div className="row between"><span className="now-chip">Agora, até {hhmm(current.ends_at)}</span><span className="caption muted">{mins(new Date(current.ends_at).getTime() - tick)} restantes</span></div>
+            <span className="agora-t">{current.title}</span>
             <div className="agora-bar"><span style={{ width: `${Math.min(100, ((tick - new Date(current.starts_at).getTime()) / (new Date(current.ends_at).getTime() - new Date(current.starts_at).getTime())) * 100)}%` }} /></div>
-            {next && <div className="row agora-next"><span className="mono agora-m">Depois</span><span className="grow">{hhmm(next.starts_at)}, {next.title}</span><Icon name="chevron" size={16} /></div>}
+            {next && <div className="row agora-next"><span className="caption muted">Depois</span><span className="grow">{hhmm(next.starts_at)}, {next.title}</span><Icon name="chevron" size={16} /></div>}
           </Link>
+        ) : suggestion ? (
+          <div className="card ink agora">
+            <div className="row between"><span className="now-chip">{next ? `Agora, livre até ${hhmm(next.starts_at)}` : 'Agora, dia livre'}</span><AreaTag area={suggestion.area} /></div>
+            <Link to={suggestion.to} className="agora-t">{suggestion.title}</Link>
+            <span className="caption muted">{suggestion.sub}</span>
+            <div className="row" style={{ gap: 8 }}>
+              <button className="split-btn" onClick={suggestion.done}>Marcar como feito<span className="end"><Icon name="check" size={18} /></span></button>
+              <Link to={suggestion.to} className="btn ghost small">Abrir</Link>
+            </div>
+          </div>
         ) : (
           <div className="card lime agora livre">
-            <div className="row between"><span className="mono">{next ? `Livre até ${hhmm(next.starts_at)}` : 'Livre o resto do dia'}</span>{next && <span className="mono">{mins(new Date(next.starts_at).getTime() - tick)} livres</span>}</div>
-            <span className="serif agora-t">{suggestion ? 'Que tal adiantar um passo?' : 'Um respiro na agenda.'}</span>
-            {suggestion ? (
-              <div className="row agora-next">
-                <span className="grow stack" style={{ gap: 0, minWidth: 0 }}><span className="medium ellipsis">{suggestion.title}</span><span className="caption">{suggestion.sub}</span></span>
-                <Link to={suggestion.to} className="btn primary small">Abrir</Link>
-              </div>
-            ) : (
-              <div className="row agora-next"><span className="grow caption">{next ? `Próximo: ${next.title}` : 'Nada marcado. Use o + para anotar o que vier.'}</span><button className="btn primary small" onClick={openQuick}>Novo</button></div>
-            )}
+            <span className="now-chip" style={{ alignSelf: 'flex-start' }}>{next ? `Livre até ${hhmm(next.starts_at)}` : 'Livre o resto do dia'}</span>
+            <div className="row agora-next" style={{ borderTop: 0, paddingTop: 0 }}><span className="grow">{next ? `Próximo: ${next.title}` : 'Nada marcado. Use o + para anotar o que vier.'}</span><button className="btn primary small" onClick={openQuick}>Novo</button></div>
           </div>
         )}
 
-        {/* 4.2, Placar da semana */}
-        {cycle ? (
-          <div className="card stack placar">
-            <button className="placar-head" aria-expanded={placarOpen} aria-controls="placar-corpo" onClick={togglePlacar}>
-              <span className="grow stack" style={{ gap: 2, textAlign: 'left' }}>
-                <span className="mono muted">{cycle.name}, {inExec ? `semana ${week} de ${EXEC_WEEKS}` : week === TOTAL_WEEKS ? 'semana de revisão' : week === 0 ? 'começa em breve' : 'terminou'}</span>
-                <span className="medium">Placar da semana</span>
-              </span>
-              <span className="serif placar-n">{pct == null ? '–' : `${pct}%`}</span>
-              <Icon name="chevron" size={18} className={'fold-chev' + (placarOpen ? ' open' : '')} />
-            </button>
+        {cycle && inExec ? (
+          <div className="card week-line">
+            <div className="row between"><span className="medium">Semana {week} de {EXEC_WEEKS}</span><span className="muted">placar {pct == null ? '–' : `${pct}%`}</span></div>
             <div className="weeks placar-weeks" style={{ gridTemplateColumns: `repeat(${TOTAL_WEEKS}, 1fr)` }} aria-label={`Semana ${week} de ${TOTAL_WEEKS}`}>
               {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((w) => <span key={w} className={w === week ? 'now' : w < week ? 'past' : w === TOTAL_WEEKS ? 'review' : ''} />)}
             </div>
-            {placarOpen && (
-              <div id="placar-corpo" className="stack" style={{ gap: 12 }}>
-                {q ? <p className="serif placar-q">“{q}”</p> : <Link to="/ciclo" className="caption muted">Escreva o “Who is she?” deste ciclo: quem você é no fim dele.</Link>}
-                <div className="placar-stats">
-                  <div><span className="mono-n">{doneSteps}/{weekSteps.length}</span><span className="caption muted">passos</span></div>
-                  <div><span className="mono-n">{habitsDone}/{habitsToday.length}</span><span className="caption muted">hábitos hoje</span></div>
-                  <div><span className="mono-n">{fmt(fromYmd(execEnd(cycle)), 'd MMM')}</span><span className="caption muted">fim do ciclo</span></div>
-                </div>
-                {cycle.words.length > 0 && <div className="wordchips">{cycle.words.slice(0, 3).map((w) => <span key={w}>{w}</span>)}</div>}
-                <Link to="/ciclo" className="caption muted">Abrir o plano do ciclo →</Link>
-              </div>
-            )}
+            <div className="row" style={{ gap: 12 }}>
+              <Flor filled={petals} size={56} />
+              <span className="caption muted grow">{petals} de 7 dias da semana com algo cumprido. {q ? `“${q}”` : ''}</span>
+            </div>
           </div>
-        ) : !loading && (
+        ) : !cycle && !loading ? (
           <Link to="/ciclo" className="card ink row between">
-            <div className="stack" style={{ gap: 2 }}><span className="h3">Um ano cabe em 12 semanas.</span><span className="caption" style={{ opacity: 0.7 }}>Crie o seu ciclo para ver aqui as metas, os passos e a execução de cada área.</span></div>
+            <div className="stack" style={{ gap: 2 }}><span className="medium">Um ciclo de cada vez.</span><span className="caption muted">Crie o seu ciclo para ver aqui as metas, os passos e a semana.</span></div>
             <Icon name="chevron" />
           </Link>
-        )}
+        ) : null}
       </div>
+      )}
 
-      {emptyCycle && (
+      {emptyCycle && week > 0 && (
         <div className="card stack">
-          <span className="h3">{week === 0 ? `Seu ciclo começa em ${fmt(fromYmd(cycle!.starts_on), "d 'de' MMM")}. Ainda não tem nada aqui, e tudo bem.` : 'Seu ciclo começou. Ainda não tem nada aqui, e tudo bem.'}</span>
-          <span className="muted">Comece com uma meta só. O resto (passos, hábitos, agenda) aparece aqui sozinho.</span>
+          <span className="medium" style={{ fontSize: 18 }}>Seu ciclo começou. Comece com uma meta só.</span>
+          <span className="muted">O resto (passos, hábitos, agenda) aparece aqui sozinho.</span>
           <Link className="btn primary" style={{ alignSelf: 'flex-start' }} to="/ciclo">Criar a primeira meta</Link>
-          <span className="mono muted" style={{ marginTop: 8 }}>Ou comece por</span>
-          <div className="card flush list" style={{ background: 'var(--bg-canvas)' }}>
-            <Link className="list-row" to="/ciclo"><span className="grow">Escrever o “Who is she?” deste ciclo</span><Icon name="chevron" size={16} /></Link>
-            <button className="list-row" onClick={openQuick}><span className="grow" style={{ textAlign: 'left' }}>Adicionar um hábito simples</span><Icon name="chevron" size={16} /></button>
-            <Link className="list-row" to="/grupo"><span className="grow">Convidar alguém para o grupo</span><Icon name="chevron" size={16} /></Link>
-          </div>
         </div>
       )}
 
@@ -283,23 +278,16 @@ export function Hoje() {
             </button>
           )}
 
-          <SectionHead title="Áreas da vida" action={<span className="mono muted">Execução</span>} />
-          <div className="card flush list">
-            {shownAreas(areas).filter((a) => !a.is_fixed).map((a) => {
-              const v = exec.get(a.id) ?? null
-              return (
-                <Link key={a.id} to={`/ciclo/area/${a.id}`} className="list-row area-exec">
-                  <AreaIcon area={a} size={28} />
-                  <span className="grow">{a.name}</span>
-                  <div className="bar" style={{ width: 96 }}><span style={{ width: `${v ?? 0}%`, background: `var(--${a.color}-bg)` }} /></div>
-                  <span className="mono" style={{ width: 36, textAlign: 'right' }}>{v == null ? '–' : `${v}%`}</span>
-                </Link>
-              )
-            })}
-          </div>
-          <p className="caption muted" style={{ margin: '-4px 0 0' }}>Passos da semana e hábitos de cada área, até hoje.</p>
         </div>
       </div>
+      {now.getHours() >= 17 && <Link to="/fechar-dia" className="card row between" style={{ background: 'var(--eu-bg)' }}><span className="stack" style={{ gap: 0 }}><span className="medium">Fechar o dia</span><span className="caption muted">Um minuto para dizer como foi e decidir o que fica para amanhã.</span></span><Icon name="chevron" size={18} /></Link>}
+      {inExec && goals.length > 0 && <>
+        <div className="section-head desktop-only"><h2 className="section-title">Esta semana nas metas</h2><Link to="/ciclo" className="caption medium" style={{ color: 'var(--ink)' }}>Ver plano</Link></div>
+        <div className="goal-tiles desktop-only">
+          {goals.slice(0, 4).map((g) => { const gs = steps.filter((x) => x.goal_id === g.id); const done = gs.filter((x) => x.done_at).length
+            return <Link key={g.id} to="/ciclo" className="card goal-tile"><AreaTag area={areas.find((a) => a.id === g.area_id)} /><span className="grow" /><span className="row" style={{ gap: 6, alignItems: 'baseline' }}><span className="serif">{done}</span><span className="caption muted">de {gs.length} passos</span></span><span className="caption muted ellipsis">{g.title}</span></Link> })}
+        </div>
+      </>}
     </div>
   )
 }

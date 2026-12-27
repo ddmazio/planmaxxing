@@ -27,6 +27,7 @@ import { Privacidade } from './pages/Privacidade'
 import { AreaPage, Ciclo } from './pages/Ciclo'
 import { Ritual } from './pages/Semana'
 import { Trimestre } from './pages/Trimestre'
+import { Fechar } from './pages/Fechar'
 import { DEMO } from './lib/db'
 import { UpdatePrompt } from './components/UpdatePrompt'
 
@@ -73,6 +74,7 @@ function Gate() {
         <Route path="reflexoes" element={<Reflexoes />} />
         <Route path="grupo" element={<Grupo />} />
         <Route path="convite/:token" element={<ConviteRoute />} />
+        <Route path="fechar-dia" element={<Fechar />} />
         <Route path="config" element={<Config />} />
         <Route path="config/areas" element={<ConfigAreas />} />
         <Route path="config/conexoes" element={<ConfigConexoes />} />

@@ -154,7 +154,7 @@ export function Shell() {
         <Outlet context={{ openQuick: () => openNew(), openSearch: () => setSearch(true), toast: toast.show }} />
       </main>
 
-      <nav className="bottom-nav" aria-label="Navegação principal">
+      {!loc.pathname.startsWith('/fechar-dia') && <nav className="bottom-nav" aria-label="Navegação principal">
         {MAIN_LEFT.map(([to, label, icon]) => (
           <NavLink key={to} to={to} className={() => (isTab(to) ? 'active' : '')}><Icon name={icon} size={22} /><span>{label}</span></NavLink>
         ))}
@@ -162,7 +162,7 @@ export function Shell() {
         {MAIN_RIGHT.map(([to, label, icon]) => (
           <NavLink key={to} to={to} className={() => (isTab(to) ? 'active' : '')}><Icon name={icon} size={22} /><span>{label}</span></NavLink>
         ))}
-      </nav>
+      </nav>}
 
       <Sheet open={meOpen} onClose={() => setMeOpen(false)} title={name}>
         <span className="caption muted" style={{ marginTop: -8 }}>{cycleLine(cycle, week, EW, TW)}</span>

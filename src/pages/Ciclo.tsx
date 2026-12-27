@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import { insert, remove, removeWhere, update } from '../lib/db'
 import { useRows } from '../lib/hooks'
 import { addDays, fmt, fromYmd, toIso, todayYmd, weekStart, ymd } from '../lib/dates'
@@ -14,6 +14,8 @@ import { Icon } from '../components/Icon'
 import { PageHeader, type ShellCtx } from '../components/Shell'
 import { useRitualDraft } from '../lib/ritual'
 import { RitualResume } from '../components/RitualResume'
+import { Flor, daysDone } from '../components/Flor'
+import { cycleWeekDays } from '../lib/execution'
 
 // ---------------------------------------------------------------- dados do ciclo atual
 export function useCycle() {
@@ -74,6 +76,13 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
   const nav = useNavigate()
   const { rows: reflections } = useRows<Reflection>('reflections', { eq: { cycle_id: cycle.id }, order: { column: 'week', ascending: false } })
   const { rows: habits } = useRows<Habit>('habits', { eq: { archived: false } })
+  const [params, setParams] = useSearchParams()
+  const tab = (params.get('aba') as 'semana' | 'metas' | 'sobre') || 'semana'
+  const setTab = (t: string) => { const p = new URLSearchParams(params); p.set('aba', t); setParams(p, { replace: true }) }
+  const inExecNow = now >= 1 && now <= EXEC_WEEKS
+  const flowerDays = inExecNow ? cycleWeekDays(cycle, now) : []
+  const { rows: logsWeek } = useRows<HabitLog>('habit_logs', { gte: { day: flowerDays[0] ?? '9999-12-31' } })
+  const petals = inExecNow ? daysDone(flowerDays, logsWeek.map((l) => l.day), steps.filter((s) => s.week === now).map((s) => s.done_at)) : 0
 
   const weekSteps = steps.filter((s) => s.week === week)
   const pastSteps = steps.filter((s) => s.week < execNow)
@@ -98,26 +107,20 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
 
   return (
     <div className="page wide">
-      <PageHeader eyebrow={`${cycle.name}, ${
-        now === 0 ? `começa em ${daysUntil(cycle)} dia${daysUntil(cycle) === 1 ? '' : 's'}`
+      <PageHeader eyebrow={`${fmt(fromYmd(cycle.starts_on), "d 'de' MMM")} a ${fmt(fromYmd(cycle.ends_on), "d 'de' MMM")}, ${
+        now === 0 ? (daysUntil(cycle) <= 1 ? 'começa amanhã' : `começa em ${daysUntil(cycle)} dias`)
           : ended ? 'terminado'
           : now === TOTAL_WEEKS ? 'semana de revisão'
-          : `semana ${now} de ${EXEC_WEEKS}`}`} title="Plano do ciclo"
-        right={<div className="row" style={{ gap: 8 }}><button className="btn ghost small" onClick={() => setAdjust(true)}><Icon name="settings" size={16} />Ajustar ciclo</button><Link className="btn secondary small" to="/grupo"><Icon name="users" size={16} />Grupo</Link><Link className="btn primary small" to="/ciclo/ritual"><Icon name="sparkle" size={16} />Ritual da semana</Link></div>} />
+          : `semana ${now} de ${EXEC_WEEKS}`}`} title={cycle.name}
+        right={<div className="row" style={{ gap: 8 }}><button className="btn secondary small" onClick={() => setAdjust(true)}><Icon name="settings" size={16} />Ajustar</button><Link className="btn primary small" to="/ciclo/ritual"><Icon name="sparkle" size={16} />Ritual da semana</Link></div>} />
       <RitualResume />
-      <AjustarCiclo key={`${cycle.id}-${cycle.starts_on}-${cycle.ends_on}-${cycle.name}`} open={adjust} onClose={() => setAdjust(false)} cycle={cycle} steps={steps} />
-
-      <div className="plan-stats">
-        <div><span className="big">{goals.length}</span><span className="caption muted">meta{goals.length === 1 ? '' : 's'}</span></div>
-        <div><span className="big">{steps.length}</span><span className="caption muted">passo{steps.length === 1 ? '' : 's'}</span></div>
-        <div><span className="big">{habits.length}</span><span className="caption muted">hábito{habits.length === 1 ? '' : 's'}</span></div>
-      </div>
-
-      <div className="weeks" style={{ gridTemplateColumns: `repeat(${TOTAL_WEEKS}, 1fr)` }} aria-label={`Semana ${now} de ${TOTAL_WEEKS}`}>
-        {Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map((w) => (
-          <span key={w} className={w === now ? 'now' : w < now ? 'past' : w === TOTAL_WEEKS ? 'review' : ''} title={`Semana ${w}`} />
-        ))}
-      </div>
+      <AjustarCiclo key={`${cycle.id}-${cycle.starts_on}-${cycle.ends_on}-${cycle.name}`} open={adjust} onClose={() => setAdjust(false)} cycle={cycle} steps={steps}
+        extra={<div className="stack" style={{ gap: 6, marginTop: 8 }}>
+          <span className="caption muted">Outras opções</span>
+          <Link className="btn ghost small" style={{ justifyContent: 'flex-start' }} to="/ciclo/trimestre"><Icon name="sparkle" size={14} />Ritual de novo ciclo</Link>
+          <button className="btn ghost small" style={{ justifyContent: 'flex-start' }} onClick={() => { setAdjust(false); close() }}>{ended ? 'Encerrar sem o ritual' : 'Encerrar ciclo antes do fim'}</button>
+          <button className="btn ghost small" style={{ justifyContent: 'flex-start', color: 'var(--danger)' }} onClick={() => { setAdjust(false); setDeleting(true) }}><Icon name="trash" size={14} />Apagar ciclo e recomeçar</button>
+        </div>} />
 
       {(ended || now >= EXEC_WEEKS) && (
         <Link to="/ciclo/trimestre" className="card lime row between" style={{ flexWrap: 'wrap', gap: 8 }}>
@@ -130,10 +133,15 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
         <Link to="/ciclo/ritual" className="banner row between"><span>Ainda não fez o ritual desta semana. Leva uns 10 minutos.</span><Icon name="chevron" size={16} /></Link>
       )}
 
-      <div className="grid2">
+      <div className="seg" role="tablist" aria-label="Partes do ciclo" style={{ alignSelf: 'flex-start', minWidth: 300 }}>
+        {([['semana', 'Semana'], ['metas', 'Metas'], ['sobre', 'Sobre']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+      </div>
+
+      {tab === 'semana' && <div className="grid2">
         <div className="stack">
+          {inExecNow && <div className="card flor-card"><Flor filled={petals} size={88} /><div className="stack" style={{ gap: 2 }}><span className="medium">Flor da semana</span><span className="caption muted">{petals} de 7 dias com algo cumprido. Cada pétala é um dia.</span></div></div>}
           <div className="grid2" style={{ gridTemplateColumns: '1fr 1fr' }}>
-            <ScoreCard label="Esta semana" value={score(steps.filter((s) => s.week === execNow))} />
+            <ScoreCard label="Esta semana" value={now >= 1 ? score(steps.filter((s) => s.week === execNow)) : null} hint={now < 1 ? 'conta quando o ciclo começar' : undefined} />
             <ScoreCard label="Até agora" value={score(pastSteps)} hint={pastSteps.length ? `${pastSteps.filter((s) => s.done_at).length} de ${pastSteps.length} passos` : 'conta a partir da semana 2'} />
           </div>
 
@@ -165,9 +173,6 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
         </div>
 
         <div className="stack">
-          <SectionHead title="Metas" action={<button className="btn secondary small" onClick={() => setNewGoal(true)}><Icon name="plus" size={14} />Meta</button>} />
-          {goals.length ? goals.map((g) => <GoalCard key={g.id} goal={g} steps={steps.filter((s) => s.goal_id === g.id)} area={areaOf(g.area_id)} current={execNow} weeks={EXEC_WEEKS} />)
-            : <Empty>Sem metas ainda. Escolha 1 a 3 para este ciclo.</Empty>}
 
           <SectionHead title="Hábitos" action={<span className="caption muted">abra para ver o calendário</span>} />
           {habits.length ? (
@@ -179,7 +184,31 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
               ))}
             </div>
           ) : <Empty>Sem hábitos. Escreva no + algo como “ler 20 min todo dia”.</Empty>}
+          <div className="row between card" style={{ flexWrap: 'wrap', gap: 8 }}><span className="caption muted">No domingo você fecha esta semana e prepara a próxima.</span><Link className="btn secondary small" to="/ciclo/ritual">Abrir ritual</Link></div>
+        </div>
+      </div>}
 
+      {tab === 'metas' && <div className="grid2">
+        <div className="stack">
+          <SectionHead title="Metas" action={<button className="btn secondary small" onClick={() => setNewGoal(true)}><Icon name="plus" size={14} />Meta</button>} />
+          {goals.length ? goals.map((g) => <GoalCard key={g.id} goal={g} steps={steps.filter((s) => s.goal_id === g.id)} area={areaOf(g.area_id)} current={execNow} weeks={EXEC_WEEKS} />)
+            : <Empty>Sem metas ainda. Escolha 1 a 3 para este ciclo.</Empty>}
+        </div>
+        <div className="stack">
+          {others.length > 0 && (
+            <div className="card stack" style={{ gap: 8 }}>
+              <span className="medium">Outras áreas</span>
+              <span className="caption muted">Sem metas neste ciclo. Continuam no app, só não aparecem no dia a dia.</span>
+              <div className="list">
+                {others.map((a) => <Link key={a.id} to={`/ciclo/area/${a.id}`} className="list-row"><AreaIcon area={a} size={24} /><span className="grow">{a.name}</span>{a.score_now != null && <span className="caption muted mono-n">{Number(a.score_now)}/10</span>}<Icon name="chevron" size={16} className="faint" /></Link>)}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>}
+
+      {tab === 'sobre' && <div className="grid2">
+        <div className="stack">
           <SectionHead title="Quem você está se tornando" action={<button className="caption muted" onClick={() => setEditVision(true)}>editar</button>} />
           {cycle.words.length || cycle.who_is_she.length ? (
             <div className="card soft stack">
@@ -213,15 +242,8 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
             <SectionHead title="Ideias para o ciclo" action={<span className="caption muted">prêmios para as semanas boas</span>} />
             <div className="card soft wordchips">{cycle.ideas!.map((x) => <span key={x}>{x}</span>)}</div>
           </>}
-          {others.length > 0 && (
-            <details className="card others">
-              <summary className="row between"><span className="medium">Outras áreas, {others.length}</span><span className="caption muted">sem metas neste ciclo</span></summary>
-              <div className="list" style={{ marginTop: 8 }}>
-                {others.map((a) => <Link key={a.id} to={`/ciclo/area/${a.id}`} className="list-row"><AreaIcon area={a} size={24} /><span className="grow">{a.name}</span>{a.score_now != null && <span className="caption muted mono">{Number(a.score_now)}/10</span>}<Icon name="chevron" size={16} className="faint" /></Link>)}
-              </div>
-            </details>
-          )}
-
+        </div>
+        <div className="stack">
           <SectionHead title="Reflexões" action={<Link className="caption muted" to="/reflexoes">todas →</Link>} />
           {reflections.length ? (
             <div className="card flush list">
@@ -235,14 +257,9 @@ function CicloAtivo({ data, cycle }: { data: ReturnType<typeof useCycle>; cycle:
             </div>
           ) : <Empty>Cada ritual semanal fica guardado aqui.</Empty>}
 
-          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-            <Link className="btn ghost small" to="/ciclo/trimestre"><Icon name="sparkle" size={14} />Ritual de novo ciclo</Link>
-            {!ended && <button className="btn ghost small" onClick={close}>Encerrar ciclo antes do fim</button>}
-            {ended && <button className="btn ghost small" onClick={close}>Encerrar sem o ritual</button>}
-            <button className="btn ghost small" style={{ color: 'var(--danger)' }} onClick={() => setDeleting(true)}><Icon name="trash" size={14} />Apagar ciclo e recomeçar</button>
-          </div>
+          <span className="caption muted">Para mudar nome, datas ou duração, encerrar ou apagar o ciclo, use Ajustar, no topo.</span>
         </div>
-      </div>
+      </div>}
 
       <GoalSheet open={newGoal} onClose={() => setNewGoal(false)} cycle={cycle} areas={areas} position={goals.length} />
       <Sheet open={deleting} onClose={() => setDeleting(false)} title="Apagar ciclo" labelledBy="del-cycle">
@@ -280,7 +297,7 @@ function GoalCard({ goal, steps, area, current, weeks }: { goal: Goal; steps: St
       <button className="row" style={{ alignItems: 'flex-start', textAlign: 'left' }} onClick={() => setOpen(!open)} aria-expanded={open}>
         <div className="grow stack" style={{ gap: 4 }}>
           <span className="h3">{goal.title}</span>
-          {goal.done_definition && <span className="caption muted">{/^TER /.test(goal.done_definition) ? goal.done_definition : `Pronto quando: ${goal.done_definition}`}</span>}
+          {goal.done_definition && <span className="caption muted">{/^TER /.test(goal.done_definition) ? `No fim quero ter: ${goal.done_definition.slice(4)}` : `Pronto quando: ${goal.done_definition}`}</span>}
         </div>
         <AreaTag area={area} />
       </button>
@@ -434,7 +451,7 @@ export function AreaPage() {
 
         <div className="stack">
           <button className="card stack" style={{ textAlign: 'left', gap: 6 }} onClick={() => setEditing(true)}>
-            <span className="mono muted">{area.focus ? 'NO FIM DO CICLO EU QUERO TER' : 'POR QUE IMPORTA'}</span>
+            <span className="mono muted">{area.focus ? 'No fim do ciclo eu quero ter' : 'Por que importa'}</span>
             {area.why ? <span className="serif" style={{ fontSize: 22, lineHeight: '28px' }}>“{area.why}”</span> : <span className="muted">{area.focus ? 'O que você quer ter no fim do ciclo nesta área?' : 'Escreva por que esta área importa para você.'}</span>}
           </button>
           <button className="card stack" style={{ textAlign: 'left', gap: 6 }} onClick={() => setEditing(true)}>
@@ -556,7 +573,7 @@ export function useWeekSteps() {
 }
 
 // ---------------------------------------------------------------- ajustar um ciclo em andamento
-function AjustarCiclo({ open, onClose, cycle, steps }: { open: boolean; onClose: () => void; cycle: Cycle; steps: Step[] }) {
+function AjustarCiclo({ open, onClose, cycle, steps, extra }: { open: boolean; onClose: () => void; cycle: Cycle; steps: Step[]; extra?: ReactNode }) {
   const { toast } = useOutletContext<ShellCtx>()
   const [name, setName] = useState(cycle.name)
   const [start, setStart] = useState(cycle.starts_on)
@@ -583,6 +600,7 @@ function AjustarCiclo({ open, onClose, cycle, steps }: { open: boolean; onClose:
         {beyond.length > 0 && <div className="card soft caption">{beyond.length} passo{beyond.length > 1 ? 's estão' : ' está'} depois da semana {weeks}. Ao salvar, {beyond.length > 1 ? 'vão' : 'vai'} para a semana {weeks}; nada é apagado.</div>}
         <span className="caption muted">Os passos continuam nas mesmas semanas do ciclo. Tarefas e eventos com data não mudam.</span>
         <button className="btn primary block" disabled={busy} onClick={save}>{busy ? 'Salvando…' : 'Salvar'}</button>
+        {extra}
       </div>
     </Sheet>
   )
